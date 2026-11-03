@@ -1001,6 +1001,23 @@ Return ONLY the rewritten answer text (20 words maximum, no preamble).`;
     }
   }
 
+  /**
+   * Call the admin-configured provider (with the usual fallback chain) using a
+   * caller-supplied system prompt instead of the assessment-consultant
+   * defaults. Used by interactives that need strict, structured output.
+   */
+  async generateWithSystemPrompt(
+    prompt: string,
+    systemPrompt: string,
+    options?: { maxTokens?: number; temperature?: number },
+  ): Promise<string> {
+    return this.callProvider(prompt, false, {
+      systemPrompt,
+      maxTokens: options?.maxTokens,
+      temperature: options?.temperature,
+    });
+  }
+
   // Public method for generating text (for compatibility with admin endpoints)
   async generateText(prompt: string, options?: GenerateOptions): Promise<any> {
     try {
@@ -1102,8 +1119,12 @@ Return ONLY the rewritten answer text (20 words maximum, no preamble).`;
   }
 
   // Core AI call — uses the admin-configured provider/model, falls back down the chain on failure
-  private async callProvider(prompt: string, enforceShortResponse: boolean = true): Promise<string> {
-    const baseOptions: AICallOptions = { systemPrompt: '', enforceShortResponse };
+  private async callProvider(
+    prompt: string,
+    enforceShortResponse: boolean = true,
+    overrides?: Partial<Pick<AICallOptions, 'systemPrompt' | 'maxTokens' | 'temperature'>>,
+  ): Promise<string> {
+    const baseOptions: AICallOptions = { systemPrompt: '', enforceShortResponse, ...overrides };
 
     // Read active config from DB (provider + model chosen in Admin Settings)
     const config = await providerRegistry.getActiveConfig();

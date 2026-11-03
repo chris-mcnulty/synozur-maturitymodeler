@@ -1969,3 +1969,27 @@ export type AcademyItem = typeof academyItems.$inferSelect;
 export type InsertAcademyItem = z.infer<typeof insertAcademyItemSchema>;
 export type AcademyTenant = typeof academyTenants.$inferSelect;
 export type InsertAcademyTenant = z.infer<typeof insertAcademyTenantSchema>;
+
+// ========== INTERACTIVES (decision tools that are not assessments) ==========
+// One row per saved item in an interactive (e.g. one automation request in the
+// Automation Router). Items are private to their owner and never feed
+// assessment results, benchmarks, or admin reporting. Interactive-specific data
+// lives in `payload`, validated per interactive on the server.
+export const interactiveItems = pgTable("interactive_items", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  interactiveSlug: text("interactive_slug").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  resultLabel: text("result_label"), // e.g. 'prompt' | 'cowork' | 'skill' | 'agent' | 'do_not_automate'
+  revisitDate: date("revisit_date", { mode: "string" }),
+  demoSet: text("demo_set"), // Tag for removable sample sets (e.g. 'ignite-demo'); null for real items
+  payload: json("payload").$type<Record<string, unknown>>().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  userSlugIdx: index("idx_interactive_items_user_slug").on(table.userId, table.interactiveSlug),
+}));
+
+export type InteractiveItem = typeof interactiveItems.$inferSelect;
+export type InsertInteractiveItem = typeof interactiveItems.$inferInsert;

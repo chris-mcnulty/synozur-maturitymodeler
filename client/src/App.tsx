@@ -16,6 +16,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Loader2 } from "lucide-react";
 import Landing from "@/pages/Landing";
 import NotFound from "@/pages/not-found";
+import { isFullScreenInteractivePath } from "@shared/interactives/registry";
 
 // Lazily load all non-landing pages so the initial Landing-page bundle stays small.
 // Each page becomes its own JS chunk that the browser only fetches on demand.
@@ -39,6 +40,10 @@ const CourseDetail = lazy(() => import("@/pages/CourseDetail"));
 const MyCourses = lazy(() => import("@/pages/MyCourses"));
 const Academies = lazy(() => import("@/pages/Academies"));
 const AcademyDetail = lazy(() => import("@/pages/AcademyDetail"));
+const Interactives = lazy(() => import("@/pages/Interactives"));
+const AutomationRouter = lazy(() => import("@/pages/interactives/AutomationRouter"));
+const AutomationRouterPresent = lazy(() => import("@/pages/interactives/AutomationRouterPresent"));
+const AutomationRouterCard = lazy(() => import("@/pages/interactives/AutomationRouterCard"));
 
 function RouteFallback() {
   return (
@@ -58,7 +63,7 @@ function BrandingApplier() {
 
 function Router() {
   const [location] = useLocation();
-  const showHeader = location !== "/auth" && location !== "/forgot-password" && !location.startsWith("/reset-password") && location !== "/verify-email" && location !== "/oauth/consent" && location !== "/complete-profile";
+  const showHeader = location !== "/auth" && location !== "/forgot-password" && !location.startsWith("/reset-password") && location !== "/verify-email" && location !== "/oauth/consent" && location !== "/complete-profile" && !isFullScreenInteractivePath(location);
 
   return (
     <>
@@ -91,6 +96,10 @@ function Router() {
               <Route path="/courses/:slug" component={CourseDetail} />
               <Route path="/academies" component={Academies} />
               <Route path="/academies/:slug" component={AcademyDetail} />
+              <Route path="/interactives" component={Interactives} />
+              <Route path="/interactives/automation-router" component={AutomationRouter} />
+              <Route path="/interactives/automation-router/present" component={AutomationRouterPresent} />
+              <Route path="/interactives/automation-router/card/:id" component={AutomationRouterCard} />
               <Route path="/assessment/:assessmentId" component={Assessment} />
               <Route path="/results/:assessmentId" component={Results} />
               <ProtectedRoute path="/me" component={Profile} />

@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Moon, Sun, User, LogOut, HelpCircle, BookOpen, FileText, Ticket, Bot, Mail, MoreVertical, Check, Eye, BarChart3, Languages } from "lucide-react";
+import { Moon, Sun, User, LogOut, HelpCircle, BookOpen, FileText, Ticket, Bot, Mail, MoreVertical, Check, Eye, BarChart3, Languages, Shapes } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { SUPPORTED_LANGUAGES, type SupportedLocale } from "@/lib/i18n";
 import { useAuth } from "@/hooks/use-auth";
@@ -165,6 +165,9 @@ export function Header() {
             <Link href="/courses" className="text-sm font-medium hover:text-primary transition-colors" data-testid="link-courses">
               Courses
             </Link>
+            <Link href="/interactives" className="text-sm font-medium hover:text-primary transition-colors" data-testid="link-interactives">
+              {t("interactives.navLabel")}
+            </Link>
             {user && (
               <>
                 {canManageModels(user) && (
@@ -261,6 +264,13 @@ export function Header() {
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/interactives" data-testid="link-interactives-overflow">
+                    <Shapes className="mr-2 h-4 w-4" />
+                    {t("interactives.navLabel")}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 {helpMenuItems}
               </DropdownMenuContent>
             </DropdownMenu>
@@ -284,6 +294,12 @@ export function Header() {
                     <Link href="/courses" data-testid="link-courses-mobile">
                       <BookOpen className="mr-2 h-4 w-4" />
                       Courses
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/interactives" data-testid="link-interactives-mobile">
+                      <Shapes className="mr-2 h-4 w-4" />
+                      {t("interactives.navLabel")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>

@@ -16,6 +16,7 @@ import { registerCourseRoutes } from "./routes/course-routes";
 import { registerAcademyRoutes } from "./routes/academy-routes";
 import { registerRemediationRoutes } from "./routes/remediation-routes";
 import { registerMandatoryTrainingRoutes } from "./routes/mandatory-training-routes";
+import { registerInteractiveRoutes } from "./routes/interactive-routes";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication routes (includes session setup)
@@ -46,6 +47,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerAcademyRoutes(app);
   registerRemediationRoutes(app);
   registerMandatoryTrainingRoutes(app);
+  registerInteractiveRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;
