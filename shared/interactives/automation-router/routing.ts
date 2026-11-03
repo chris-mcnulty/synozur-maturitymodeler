@@ -24,6 +24,33 @@ import {
   type Score,
   type SignalKey,
 } from "./content";
+import { ROUTER_MESSAGES, type RouterTranslate } from "./messages";
+
+// No i18next dependency in shared/server code. Clients supply their active translator.
+const english: RouterTranslate = (key, values = {}) => {
+  const path = key.replace("interactives.", "");
+  let template: string;
+  if (path.startsWith("rationale.")) {
+    const name = path.slice(10);
+    template = ROUTER_MESSAGES[(name === "unsure" ? `unsure_${values.count === 1 ? "one" : "other"}` : name) as keyof typeof ROUTER_MESSAGES];
+  } else if (path.startsWith("content.signals.")) {
+    const [, , signal, field, score] = path.split(".");
+    const def = SIGNALS[signal as SignalKey];
+    template = field === "anchors" ? def.anchors[Number(score) as Score] : def[field as "label" | "question"];
+  } else if (path.startsWith("content.rungs.")) {
+    const [, , rung, field] = path.split(".");
+    template = RUNG_DEFS[rung as Rung][field as "label" | "description"];
+  } else {
+    template = path === "content.alternative" ? HUMAN_IN_THE_LOOP_ALTERNATIVE : OWNER_WARNING;
+  }
+  return template.replace(/\{\{(\w+)\}\}/g, (_, name) => String(values[name] ?? ""));
+};
+
+function joinList(parts: string[], t: RouterTranslate): string {
+  if (parts.length < 2) return parts[0] ?? "";
+  const first = parts.slice(0, -1).reduce((a, b) => t("interactives.rationale.list", { first: a, last: b }));
+  return t("interactives.rationale.pair", { first, last: parts[parts.length - 1] });
+}
 
 export interface RouterInput {
   scores: Record<SignalKey, Score | null>;
@@ -146,11 +173,8 @@ export function toIsoDate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-function listSignals(keys: SignalKey[]): string {
-  const labels = keys.map((k) => SIGNALS[k].label);
-  if (labels.length <= 1) return labels[0] ?? "";
-  if (labels.length === 2) return `${labels[0]} and ${labels[1]}`;
-  return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
+function listSignals(keys: SignalKey[], t: RouterTranslate): string {
+  return joinList(keys.map((k) => t(`interactives.content.signals.${k}.label`)), t);
 }
 
 function combinations<T>(items: T[], size: number): T[][] {
@@ -163,11 +187,13 @@ function combinations<T>(items: T[], size: number): T[][] {
   ];
 }
 
-function describeChange(keys: SignalKey[], scores: FullScores, delta: 1 | -1, target: Rung): string {
-  const verb = delta === 1 ? "Raising" : "Lowering";
-  const parts = keys.map((k) => `${SIGNALS[k].label} from ${scores[k]} to ${scores[k] + delta}`);
-  const joined = parts.length <= 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
-  return `${verb} ${joined} would move this to ${RUNG_DEFS[target].label}.`;
+function describeChange(keys: SignalKey[], scores: FullScores, delta: 1 | -1, target: Rung, t: RouterTranslate): string {
+  const parts = keys.map((k) => t("interactives.rationale.changePart", {
+    signal: t(`interactives.content.signals.${k}.label`), from: scores[k], to: scores[k] + delta,
+  }));
+  return t(`interactives.rationale.${delta === 1 ? "raise" : "lower"}`, {
+    changes: joinList(parts, t), rung: routeLabel(target, t),
+  });
 }
 
 /** Search for the smallest set of one-point changes that moves the route one way. */
@@ -176,6 +202,7 @@ function findChange(
   unsure: Record<SignalKey, boolean>,
   current: Rung,
   delta: 1 | -1,
+  t: RouterTranslate,
 ): string | null {
   const currentIdx = RUNGS.indexOf(current);
   if (delta === 1 && currentIdx === RUNGS.length - 1) return null;
@@ -188,29 +215,30 @@ function findChange(
       const next = routeScores(changed, unsure).rung;
       const nextIdx = RUNGS.indexOf(next);
       if (delta === 1 ? nextIdx > currentIdx : nextIdx < currentIdx) {
-        return describeChange(combo, scores, delta, next);
+        return describeChange(combo, scores, delta, next, t);
       }
     }
   }
   return null;
 }
 
-function signalRationale(key: SignalKey, score: Score | null, deciding: boolean, unsure: boolean, unsureDecisive: boolean): string {
-  const def = SIGNALS[key];
-  if (score === null) return `${def.label}: not scored yet.`;
-  const rung = RUNG_DEFS[rungForScore(score)].label;
-  let line = `${def.label} ${score}: ${def.anchors[score].toLowerCase()} (points to ${rung})`;
-  if (deciding) line += " — drives the route";
-  if (unsure) line += unsureDecisive ? " — marked unsure and decisive, so the lower rung was chosen" : " — marked unsure, but it does not change the route";
-  return `${line}.`;
+function signalRationale(key: SignalKey, score: Score | null, deciding: boolean, unsure: boolean, unsureDecisive: boolean, t: RouterTranslate): string {
+  const signal = t(`interactives.content.signals.${key}.label`);
+  if (score === null) return t("interactives.rationale.unscored", { signal });
+  return t("interactives.rationale.signal", {
+    signal, score, anchor: t(`interactives.content.signals.${key}.anchors.${score}`),
+    rung: routeLabel(rungForScore(score), t),
+    deciding: deciding ? t("interactives.rationale.deciding") : "",
+    unsure: unsure ? t(`interactives.rationale.${unsureDecisive ? "unsureDecisive" : "unsureOther"}`) : "",
+  });
 }
 
-export function routeRequest(input: RouterInput, today: string): RouterResult {
+export function routeRequest(input: RouterInput, today: string, t: RouterTranslate = english): RouterResult {
   const missingSignals = SIGNAL_KEYS.filter((k) => input.scores[k] === null);
   const stop = input.consequentialDecision === true;
 
   const emptyRationales = Object.fromEntries(
-    SIGNAL_KEYS.map((k) => [k, signalRationale(k, input.scores[k], false, !!input.unsure[k], false)]),
+    SIGNAL_KEYS.map((k) => [k, signalRationale(k, input.scores[k], false, !!input.unsure[k], false, t)]),
   ) as Record<SignalKey, string>;
 
   if (missingSignals.length > 0) {
@@ -221,17 +249,17 @@ export function routeRequest(input: RouterInput, today: string): RouterResult {
       decidingSignals: [],
       signalRationales: emptyRationales,
       summary: stop
-        ? "It makes or executes a consequential decision about a person, so the decision itself must stay with a human."
-        : `Score ${listSignals(missingSignals)} to see the route.`,
+        ? t("interactives.rationale.stop")
+        : t("interactives.rationale.missing", { signals: listSignals(missingSignals, t) }),
       appliedRules: stop ? ["governance_stop"] : [],
       stop,
       ownerMissing: false,
       ownerWarning: null,
-      humanInTheLoopAlternative: stop ? HUMAN_IN_THE_LOOP_ALTERNATIVE : null,
+      humanInTheLoopAlternative: stop ? t("interactives.content.alternative") : null,
       whatWouldChange: {
         up: null,
         down: stop
-          ? "Only taking the decision out of the automation (a person decides) would allow it to be automated."
+          ? t("interactives.rationale.stopChange")
           : null,
       },
       revisitDate: null,
@@ -254,6 +282,7 @@ export function routeRequest(input: RouterInput, today: string): RouterResult {
         !stop && routing.deciding.includes(k),
         !!input.unsure[k],
         routing.unsureDeciding.includes(k),
+        t,
       ),
     ]),
   ) as Record<SignalKey, string>;
@@ -266,15 +295,15 @@ export function routeRequest(input: RouterInput, today: string): RouterResult {
       decidingSignals: [],
       signalRationales,
       summary:
-        "It makes or executes a consequential decision about a person, so the decision itself must stay with a human.",
+        t("interactives.rationale.stop"),
       appliedRules: ["governance_stop", ...appliedRules],
       stop: true,
       ownerMissing: false,
       ownerWarning: null,
-      humanInTheLoopAlternative: HUMAN_IN_THE_LOOP_ALTERNATIVE,
+      humanInTheLoopAlternative: t("interactives.content.alternative"),
       whatWouldChange: {
         up: null,
-        down: `Only taking the decision out of the automation (a person decides) would allow it to be automated; the scores alone point to ${RUNG_DEFS[routing.rung].label}.`,
+        down: t("interactives.rationale.stopScoredChange", { rung: routeLabel(routing.rung, t) }),
       },
       revisitDate: null,
       missingSignals: [],
@@ -287,13 +316,13 @@ export function routeRequest(input: RouterInput, today: string): RouterResult {
   let summary: string;
   if (routing.reuseOnly) {
     summary =
-      "Reuse is the only signal at 4 and every other signal is 2 or lower: broad reuse of a simple procedure is a shared skill, not an agent.";
+      t("interactives.rationale.reuseOnly");
   } else {
     const top = scores[routing.deciding[0]];
-    summary = `Highest signal: ${listSignals(routing.deciding)} at ${top}, so the route starts at ${RUNG_DEFS[rungForScore(top)].label}.`;
+    summary = t("interactives.rationale.highest", { signals: listSignals(routing.deciding, t), score: top, rung: routeLabel(rungForScore(top), t) });
   }
   if (routing.unsureApplied) {
-    summary += ` ${listSignals(routing.unsureDeciding)} ${routing.unsureDeciding.length > 1 ? "are" : "is"} marked unsure and decides the route, so we chose the lower rung (${RUNG_DEFS[routing.rung].label}) and set a revisit date.`;
+    summary += ` ${t("interactives.rationale.unsure", { signals: listSignals(routing.unsureDeciding, t), count: routing.unsureDeciding.length, rung: routeLabel(routing.rung, t) })}`;
   }
 
   return {
@@ -306,11 +335,11 @@ export function routeRequest(input: RouterInput, today: string): RouterResult {
     appliedRules,
     stop: false,
     ownerMissing,
-    ownerWarning: ownerMissing ? OWNER_WARNING : null,
+    ownerWarning: ownerMissing ? t("interactives.content.ownerWarning") : null,
     humanInTheLoopAlternative: null,
     whatWouldChange: {
-      up: findChange(scores, input.unsure, routing.rung, 1),
-      down: findChange(scores, input.unsure, routing.rung, -1),
+      up: findChange(scores, input.unsure, routing.rung, 1, t),
+      down: findChange(scores, input.unsure, routing.rung, -1, t),
     },
     revisitDate: routing.unsureApplied ? addDays(today, REVISIT_DAYS) : null,
     missingSignals: [],

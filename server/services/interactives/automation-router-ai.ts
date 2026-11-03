@@ -84,12 +84,16 @@ export function parseSuggestion(raw: string): RouterSuggestion {
   return parsed.data;
 }
 
-export async function suggestRouterScores(title: string, description: string): Promise<RouterSuggestion> {
+const REASON_LANGUAGES = { en: "English", es: "Spanish", fr: "French", de: "German", ar: "Arabic" } as const;
+
+export async function suggestRouterScores(title: string, description: string, locale: keyof typeof REASON_LANGUAGES = "en"): Promise<RouterSuggestion> {
   const prompt = buildSuggestionPrompt(title, description);
   let lastError: unknown;
   // One retry on a malformed response; provider-level retries happen below us.
   for (let attempt = 0; attempt < 2; attempt++) {
-    const raw = await aiService.generateWithSystemPrompt(prompt, SYSTEM_PROMPT, { maxTokens: 4000 });
+    const raw = await aiService.generateWithSystemPrompt(prompt,
+      `${SYSTEM_PROMPT} Write every reason in ${REASON_LANGUAGES[locale]}. Keep JSON keys unchanged.`,
+      { maxTokens: 4000 });
     try {
       return parseSuggestion(raw);
     } catch (err) {

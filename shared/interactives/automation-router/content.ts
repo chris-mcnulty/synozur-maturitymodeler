@@ -107,7 +107,8 @@ export const RUNG_DEFS: Record<Rung, RungDefinition> = {
 
 export const DO_NOT_AUTOMATE_LABEL = "Do not automate the decision";
 
-export function routeLabel(route: Route): string {
+export function routeLabel(route: Route, t?: (key: string) => string): string {
+  if (t) return t(`interactives.content.${route === "do_not_automate" ? "stopLabel" : `rungs.${route}.label`}`);
   return route === "do_not_automate" ? DO_NOT_AUTOMATE_LABEL : RUNG_DEFS[route].label;
 }
 

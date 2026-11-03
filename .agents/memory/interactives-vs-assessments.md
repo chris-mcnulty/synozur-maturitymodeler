@@ -12,3 +12,9 @@ Interactives are a separate module from assessments: they score pieces of work, 
 - Public use without sign-in is a requirement; saving and AI calls require sign-in. Signed-out work lives in localStorage and is offered for move-to-account after sign-in.
 - AI features use the admin-configured provider chain (Foundry), never the Replit OpenAI integration; AI-suggested values must be confirmed one by one before they count.
 - Stage/presentation views use explicit high-contrast colours, not theme tokens, and live "what if" edits on stage are never saved.
+
+Keep stored routing output language-independent (canonical English) and localize explanations from the original inputs when displaying them. Never translate user-authored request text; only untouched built-in examples may be localized.
+
+**Why:** users can switch languages after saving, including for requests saved before localization existed. Changing language must not rewrite their saved work or restart a saved revisit period.
+
+**How to apply:** use localized templates for every display surface, including CSV exports and printable cards, while keeping server recomputation authoritative and preserving the existing revisit date when its rule still applies.

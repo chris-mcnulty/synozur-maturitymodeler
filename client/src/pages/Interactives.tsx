@@ -10,7 +10,7 @@ export default function Interactives() {
   return (
     <div className="container mx-auto max-w-5xl space-y-8 px-4 py-10">
       <Helmet>
-        <title>Interactives | Orion</title>
+        <title>{t("interactives.hubTitle")} | Orion</title>
         <meta name="description" content={t("interactives.hubSubtitle")} />
       </Helmet>
       <div className="space-y-2">
@@ -32,13 +32,13 @@ export default function Interactives() {
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 text-primary">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                    <CardTitle className="text-xl leading-snug">{i.name}</CardTitle>
-                    <CardDescription className="text-foreground/80">{i.description}</CardDescription>
+                    <CardTitle className="text-xl leading-snug">{t(i.nameKey, { defaultValue: i.name })}</CardTitle>
+                    <CardDescription className="text-foreground/80">{t(i.descriptionKey, { defaultValue: i.description })}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <span className="inline-flex items-center text-sm font-medium text-primary">
                       {t("interactives.open")}
-                      <ArrowRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      <ArrowRight className="ms-1 h-4 w-4 transition-transform rtl:rotate-180" aria-hidden="true" />
                     </span>
                   </CardContent>
                 </Card>

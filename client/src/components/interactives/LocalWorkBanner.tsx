@@ -14,11 +14,9 @@ import type { InteractiveItemsStore } from "@/hooks/use-interactive-items";
 export function LocalWorkBanner({
   store,
   returnPath,
-  noun,
 }: {
   store: InteractiveItemsStore<unknown>;
   returnPath: string;
-  noun: string;
 }) {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -48,10 +46,10 @@ export function LocalWorkBanner({
   const move = async () => {
     setBusy(true);
     try {
-      const moved = await store.migrateLocal();
-      toast({ title: `Saved ${moved} ${moved === 1 ? noun : `${noun}s`} to your account` });
+      await store.migrateLocal();
+      toast({ title: t("interactives.ui.moveSuccess") });
     } catch (err) {
-      toast({ title: "Could not save to your account", description: apiErrorMessage(err), variant: "destructive" });
+      toast({ title: t("interactives.ui.moveFailed"), description: apiErrorMessage(err), variant: "destructive" });
     } finally {
       setBusy(false);
     }

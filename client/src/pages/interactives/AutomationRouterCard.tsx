@@ -1,4 +1,5 @@
 import { Link, useParams } from "wouter";
+import { useRouterTranslation } from "@/lib/interactives/use-router-translation";
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft, Loader2, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,22 +10,19 @@ import { useInteractiveItems, type InteractiveItemRecord } from "@/hooks/use-int
 import { cn } from "@/lib/utils";
 import {
   SIGNAL_KEYS,
-  SIGNALS,
-  GOVERNANCE_QUESTIONS,
-  CORE_PRINCIPLE,
-  RUNG_DEFS,
   routeLabel,
 } from "@shared/interactives/automation-router/content";
 import type { StoredRouterPayload } from "@shared/interactives/automation-router/payload";
 
 const ROUTER_PATH = "/interactives/automation-router";
 
-function yesNo(v: boolean | null) {
-  return v === true ? "Yes" : v === false ? "No" : "Not answered";
+function yesNo(v: boolean | null, t: (key: string) => string) {
+  return t(`interactives.ui.${v === true ? "yes" : v === false ? "no" : "notAnswered"}`);
 }
 
 /** Printable one-page routing card for a single request. */
 export default function AutomationRouterCard() {
+  const { t, resultFor, sampleText } = useRouterTranslation();
   const { id } = useParams<{ id: string }>();
   const store = useInteractiveItems<StoredRouterPayload>("automation-router");
   const item = (store.items as InteractiveItemRecord<StoredRouterPayload>[]).find((i) => i.id === id);
@@ -32,7 +30,7 @@ export default function AutomationRouterCard() {
   if (store.isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-label="Loading" />
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-label={t("interactives.ui.loading")} />
       </div>
     );
   }
@@ -40,38 +38,38 @@ export default function AutomationRouterCard() {
   if (!item) {
     return (
       <div className="mx-auto max-w-xl space-y-4 p-10 text-center">
-        <h1 className="text-2xl font-bold">Routing card not found</h1>
+        <h1 className="text-2xl font-bold">{t("interactives.ui.cardMissing")}</h1>
         <p className="text-muted-foreground">
-          This request may have been deleted, or it was saved in a different browser or account.
+          {t("interactives.ui.cardMissingHelp")}
         </p>
         <Button asChild>
-          <Link href={ROUTER_PATH}>Back to the Automation Router</Link>
+          <Link href={ROUTER_PATH}>{t("interactives.ui.backRouter")}</Link>
         </Button>
       </div>
     );
   }
 
   const p = item.payload;
-  const r = p.result;
+  const r = resultFor(p);
   const route = r?.route ?? null;
 
   return (
     <div className="routing-card-page min-h-screen bg-muted/40 py-8 print:bg-white print:py-0">
       <Helmet>
-        <title>{`Routing card: ${item.title} | Orion`}</title>
+        <title>{t("interactives.ui.cardFor", { title: sampleText(item.title, "title", item.demoSet) })} | Orion</title>
       </Helmet>
       <style>{`@media print { @page { size: letter portrait; margin: 0.5in; } .routing-card-page { color: #000 !important; } }`}</style>
 
       <div className="mx-auto mb-4 flex max-w-[8.5in] items-center justify-between gap-2 px-4 print:hidden">
         <Button variant="ghost" asChild>
           <Link href={ROUTER_PATH} data-testid="link-back-router">
-            <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
-            Back
+            <ArrowLeft className="me-2 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            {t("interactives.ui.back")}
           </Link>
         </Button>
         <Button onClick={() => window.print()} data-testid="button-print-card">
           <Printer className="mr-2 h-4 w-4" aria-hidden="true" />
-          Print
+          {t("interactives.ui.print")}
         </Button>
       </div>
 
@@ -80,50 +78,50 @@ export default function AutomationRouterCard() {
         data-testid="routing-card"
       >
         <header className="border-b border-gray-300 pb-4">
-          <p className="text-xs font-semibold uppercase tracking-widest text-gray-600">Automation Router · Routing card</p>
-          <h1 className="mt-1 text-2xl font-bold leading-tight">{item.title}</h1>
-          {item.description && <p className="mt-1 text-sm text-gray-700">{item.description}</p>}
+          <p className="text-xs font-semibold uppercase tracking-widest text-gray-600">{t("interactives.ui.name")} · {t("interactives.router.printCard")}</p>
+          <h1 className="mt-1 text-2xl font-bold leading-tight">{sampleText(item.title, "title", item.demoSet)}</h1>
+          {item.description && <p className="mt-1 text-sm text-gray-700">{sampleText(item.description, "description", item.demoSet)}</p>}
         </header>
 
         <section className={cn("rounded-md p-4 print:border print:border-black", route ? ROUTE_STYLES[route].solid : "bg-gray-100")}>
-          <p className="text-xs font-semibold uppercase tracking-wide opacity-90">Route</p>
-          <p className="text-2xl font-bold">{route ? routeLabel(route) : "Not routed yet"}</p>
-          {route && route !== "do_not_automate" && <p className="text-sm opacity-95">{RUNG_DEFS[route].description}</p>}
+          <p className="text-xs font-semibold uppercase tracking-wide opacity-90">{t("interactives.ui.route")}</p>
+          <p className="text-2xl font-bold">{route ? routeLabel(route, t) : t("interactives.ui.unrouted")}</p>
+          {route && route !== "do_not_automate" && <p className="text-sm opacity-95">{t(`interactives.content.rungs.${route}.description`)}</p>}
         </section>
 
         {r && <p className="text-sm">{r.summary}</p>}
 
         {r?.humanInTheLoopAlternative && (
           <p className="rounded border border-red-700 p-3 text-sm">
-            <span className="font-semibold">Human-in-the-loop alternative: </span>
+            <span className="font-semibold">{t("interactives.ui.alternative")}: </span>
             {r.humanInTheLoopAlternative}
           </p>
         )}
         {r?.ownerWarning && <p className="rounded border border-amber-700 p-3 text-sm font-semibold">{r.ownerWarning}</p>}
         {item.revisitDate && (
           <p className="text-sm">
-            <span className="font-semibold">Revisit by {formatDate(item.revisitDate)}</span> — an unsure signal decided the
-            route.
+            <span className="font-semibold">{t("interactives.ui.revisit", { date: formatDate(item.revisitDate) })}</span>{" "}
+            {t("interactives.ui.revisitReason")}
           </p>
         )}
 
         <section>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-700">Signals</h2>
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-700">{t("interactives.ui.signals")}</h2>
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b border-gray-300 text-left">
-                <th className="py-1 pr-2 font-semibold">Signal</th>
-                <th className="py-1 pr-2 font-semibold">Score</th>
-                <th className="py-1 font-semibold">Why</th>
+              <tr className="border-b border-gray-300 text-start">
+                <th className="py-1 pe-2 font-semibold">{t("interactives.ui.signal")}</th>
+                <th className="py-1 pe-2 font-semibold">{t("interactives.ui.score")}</th>
+                <th className="py-1 font-semibold">{t("interactives.ui.why")}</th>
               </tr>
             </thead>
             <tbody>
               {SIGNAL_KEYS.map((k) => (
                 <tr key={k} className="border-b border-gray-200 align-top">
-                  <td className="py-1.5 pr-2 font-medium whitespace-nowrap">{SIGNALS[k].label}</td>
-                  <td className="py-1.5 pr-2">
+                  <td className="py-1.5 pe-2 font-medium">{t(`interactives.content.signals.${k}.label`)}</td>
+                  <td className="py-1.5 pe-2">
                     {p.scores[k] ?? "–"}
-                    {p.unsure[k] ? " (unsure)" : ""}
+                    {p.unsure[k] ? ` ${t("interactives.ui.unsureParen")}` : ""}
                   </td>
                   <td className="py-1.5">{r?.signalRationales[k]}</td>
                 </tr>
@@ -133,32 +131,32 @@ export default function AutomationRouterCard() {
         </section>
 
         <section className="grid gap-1 text-sm">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-700">Governance</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-700">{t("interactives.ui.governance")}</h2>
           <p>
-            {GOVERNANCE_QUESTIONS.consequentialDecision} <span className="font-semibold">{yesNo(p.consequentialDecision)}</span>
+            {t("interactives.content.governance.consequentialDecision")} <span className="font-semibold">{yesNo(p.consequentialDecision, t)}</span>
           </p>
           <p>
-            {GOVERNANCE_QUESTIONS.namedOwner} <span className="font-semibold">{yesNo(p.namedOwner)}</span>
+            {t("interactives.content.governance.namedOwner")} <span className="font-semibold">{yesNo(p.namedOwner, t)}</span>
           </p>
         </section>
 
         {r && (r.whatWouldChange.up || r.whatWouldChange.down) && (
           <section className="text-sm">
-            <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-gray-700">What would change this answer</h2>
-            {r.whatWouldChange.up && <p>Up: {r.whatWouldChange.up}</p>}
-            {r.whatWouldChange.down && <p>Down: {r.whatWouldChange.down}</p>}
+            <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-gray-700">{t("interactives.ui.whatChanges")}</h2>
+            {r.whatWouldChange.up && <p>{t("interactives.ui.up")}: {r.whatWouldChange.up}</p>}
+            {r.whatWouldChange.down && <p>{t("interactives.ui.down")}: {r.whatWouldChange.down}</p>}
           </section>
         )}
 
         {p.gutAnswer && (
           <section className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-semibold">Gut answer:</span> <RouteBadge route={p.gutAnswer} />
-            <span className="font-semibold">Routed:</span> <RouteBadge route={route} />
+            <span className="font-semibold">{t("interactives.ui.gut")}:</span> <RouteBadge route={p.gutAnswer} />
+            <span className="font-semibold">{t("interactives.ui.routed")}:</span> <RouteBadge route={route} />
           </section>
         )}
 
         <footer className="border-t border-gray-300 pt-3 text-xs text-gray-600">
-          {CORE_PRINCIPLE} · Generated {formatDate(new Date().toISOString().slice(0, 10))} with Orion
+          {t("interactives.content.principle")} · {t("interactives.ui.generated", { date: formatDate(new Date().toISOString().slice(0, 10)) })}
         </footer>
       </article>
     </div>

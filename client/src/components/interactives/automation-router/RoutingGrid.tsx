@@ -1,10 +1,10 @@
+import React from "react";
+import { useTranslation } from "react-i18next";
 import { OctagonX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   SIGNAL_KEYS,
-  SIGNALS,
   RUNGS,
-  RUNG_DEFS,
   rungForScore,
   type Score,
   type SignalKey,
@@ -35,9 +35,10 @@ export function RoutingGrid({
   onSelect,
   className,
 }: RoutingGridProps) {
+  const { t, i18n } = useTranslation();
   const stage = variant === "stage";
   return (
-    <div className={cn("w-full", className)} data-testid={`routing-grid-${variant}`}>
+    <div dir={i18n.dir()} className={cn("w-full", className)} data-testid={`routing-grid-${variant}`}>
       <table className={cn("w-full table-fixed border-separate", stage ? "border-spacing-3" : "border-spacing-1")}>
         <colgroup>
           <col className={stage ? "w-[330px]" : "w-[34%]"} />
@@ -46,12 +47,12 @@ export function RoutingGrid({
           ))}
         </colgroup>
         <caption className="sr-only">
-          Routing grid: each row is a signal, each column a rung. The highlighted cell is the selected score.
+          {t("interactives.ui.gridCaption")}
         </caption>
         <thead>
           <tr>
             <th scope="col" className="sr-only">
-              Signal
+              {t("interactives.ui.signal")}
             </th>
             {RUNGS.map((r) => (
               <th
@@ -62,7 +63,7 @@ export function RoutingGrid({
                   stage ? "pb-2 text-[34px] text-white" : "text-xs text-muted-foreground",
                 )}
               >
-                {RUNG_DEFS[r].label}
+                {t(`interactives.content.rungs.${r}.label`)}
               </th>
             ))}
           </tr>
@@ -75,21 +76,24 @@ export function RoutingGrid({
                 <th
                   scope="row"
                   className={cn(
-                    "text-left font-semibold",
-                    stage ? "pr-4 text-[36px] text-white" : "pr-2 text-xs text-foreground",
+                    "text-start font-semibold",
+                    stage ? "pe-4 text-[32px] leading-tight text-white" : "pe-2 text-xs text-foreground",
                   )}
                 >
-                  {SIGNALS[key].label}
+                  {t(`interactives.content.signals.${key}.label`)}
                   {unsure?.[key] && (
-                    <span className={cn("ml-2 font-normal", stage ? "text-[26px] text-yellow-300" : "text-muted-foreground")}>
-                      (unsure)
+                    <span className={cn("ms-2 font-normal", stage ? "text-[26px] text-yellow-300" : "text-muted-foreground")}>
+                      {t("interactives.ui.unsureParen")}
                     </span>
                   )}
                 </th>
                 {SCORES.map((n) => {
                   const selected = scores[key] === n;
                   const rung = rungForScore(n);
-                  const label = `${SIGNALS[key].label} ${n}, ${RUNG_DEFS[rung].label}${selected ? ", selected" : ""}`;
+                  const label = t(`interactives.ui.${selected ? "selectedCell" : "cell"}`, {
+                    signal: t(`interactives.content.signals.${key}.label`), score: n,
+                    rung: t(`interactives.content.rungs.${rung}.label`),
+                  });
                   const cellClass = cn(
                     "flex w-full items-center justify-center rounded-md font-bold transition-colors",
                     stage ? "h-[106px] text-[48px]" : "h-8 text-xs",
@@ -130,7 +134,7 @@ export function RoutingGrid({
       <div
         className={cn(
           "flex items-center justify-center gap-3 rounded-md border-2 font-bold uppercase tracking-wide",
-          stage ? "mx-3 mt-3 h-[100px] text-[38px]" : "mt-1 h-8 text-xs",
+          stage ? "mx-3 mt-3 min-h-[100px] px-3 py-2 text-center text-[32px]" : "mt-1 min-h-8 px-2 py-1 text-center text-xs",
           stop
             ? "border-red-600 bg-red-700 text-white"
             : stage
@@ -138,11 +142,11 @@ export function RoutingGrid({
               : "border-dashed border-red-400/60 text-red-700 dark:text-red-300",
         )}
         role="status"
-        aria-label={stop ? "Stop: do not automate the decision" : "Stop zone: not triggered"}
+        aria-label={t(`interactives.ui.${stop ? "stopActive" : "stopInactive"}`)}
         data-testid="grid-stop-zone"
       >
         <OctagonX className={stage ? "h-12 w-12" : "h-4 w-4"} aria-hidden="true" />
-        {stop ? "Stop: do not automate the decision" : stage ? "Stop zone: decisions about people" : "Stop zone: consequential decisions about people"}
+        {t(`interactives.ui.${stop ? "stopActive" : stage ? "stopStage" : "stopZone"}`)}
       </div>
     </div>
   );

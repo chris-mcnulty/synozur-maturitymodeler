@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearch } from "wouter";
 import { Helmet } from "react-helmet-async";
-import { useTranslation } from "react-i18next";
+import { useRouterTranslation } from "@/lib/interactives/use-router-translation";
 import { ArrowLeft, Loader2, MonitorPlay, Plus, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -25,7 +25,7 @@ import { RequestEditor } from "@/components/interactives/automation-router/Reque
 import { BacklogView } from "@/components/interactives/automation-router/BacklogView";
 import { RouteBadge } from "@/components/interactives/automation-router/RouteBadge";
 import { LocalWorkBanner } from "@/components/interactives/LocalWorkBanner";
-import { CORE_PRINCIPLE, IGNITE_DEMO_SET, RUNGS, RUNG_DEFS, type Route } from "@shared/interactives/automation-router/content";
+import { IGNITE_DEMO_SET, RUNGS, type Route } from "@shared/interactives/automation-router/content";
 import type { StoredRouterPayload } from "@shared/interactives/automation-router/payload";
 
 const SLUG = "automation-router";
@@ -33,7 +33,7 @@ const PATH = "/interactives/automation-router";
 type Item = InteractiveItemRecord<StoredRouterPayload>;
 
 export default function AutomationRouter() {
-  const { t } = useTranslation();
+  const { t, i18n, sampleText } = useRouterTranslation();
   const { toast } = useToast();
   const store = useInteractiveItems<StoredRouterPayload>(SLUG);
   const search = useSearch();
@@ -61,10 +61,10 @@ export default function AutomationRouter() {
     setDemoBusy(true);
     try {
       const seeded = await store.loadDemoSet(IGNITE_DEMO_SET);
-      toast({ title: "Ignite demo loaded", description: `${seeded.length} sample requests are ready, each with a gut answer.` });
+      toast({ title: t("interactives.ui.demoLoaded"), description: t("interactives.ui.demoReady", { count: seeded.length }) });
       if (seeded[0]) openItem(seeded[0].id);
     } catch (err) {
-      toast({ title: "Could not load the demo", description: apiErrorMessage(err), variant: "destructive" });
+      toast({ title: t("interactives.ui.demoLoadFailed"), description: apiErrorMessage(err), variant: "destructive" });
     } finally {
       setDemoBusy(false);
     }
@@ -74,9 +74,9 @@ export default function AutomationRouter() {
     setDemoBusy(true);
     try {
       await store.removeDemoSet(IGNITE_DEMO_SET);
-      toast({ title: "Demo set removed", description: "Only the sample requests were deleted." });
+      toast({ title: t("interactives.ui.demoRemoved"), description: t("interactives.ui.demoRemovedDetail") });
     } catch (err) {
-      toast({ title: "Could not remove the demo", description: apiErrorMessage(err), variant: "destructive" });
+      toast({ title: t("interactives.ui.demoRemoveFailed"), description: apiErrorMessage(err), variant: "destructive" });
     } finally {
       setDemoBusy(false);
     }
@@ -85,24 +85,24 @@ export default function AutomationRouter() {
   return (
     <div className="container mx-auto max-w-screen-2xl space-y-6 px-4 py-6">
       <Helmet>
-        <title>Automation Router | Orion Interactives</title>
+        <title>{t("interactives.ui.name")} | Orion</title>
         <meta
           name="description"
-          content="Decide whether a Microsoft 365 Copilot automation request should be a prompt, a Cowork task, a skill, or an agent."
+          content={t("interactives.ui.description")}
         />
       </Helmet>
 
       <div className="space-y-3">
         <Link href="/interactives" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground" data-testid="link-back-hub">
-          <ArrowLeft className="mr-1 h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="me-1 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           {t("interactives.backToHub")}
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl space-y-1">
-            <h1 className="text-3xl font-bold text-foreground">Automation Router: Prompt, Skill, Cowork Task, or Agent?</h1>
+            <h1 className="text-3xl font-bold text-foreground">{t("interactives.ui.title")}</h1>
             <p className="text-muted-foreground">
-              Score four signals for a Microsoft 365 Copilot automation request. The highest signal sets the route.{" "}
-              <span className="font-medium text-foreground">{CORE_PRINCIPLE}</span>
+              {t("interactives.ui.intro")}{" "}
+              <span className="font-medium text-foreground">{t("interactives.content.principle")}</span>
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -114,7 +114,7 @@ export default function AutomationRouter() {
             </Button>
             <Button variant="outline" onClick={loadDemo} disabled={demoBusy} data-testid="button-load-demo">
               {demoBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : <Sparkles className="mr-2 h-4 w-4" aria-hidden="true" />}
-              {demoCount > 0 ? "Reload Ignite demo" : t("interactives.router.loadDemo")}
+              {demoCount > 0 ? t("interactives.ui.reloadDemo") : t("interactives.router.loadDemo")}
             </Button>
             {demoCount > 0 && (
               <AlertDialog>
@@ -125,16 +125,16 @@ export default function AutomationRouter() {
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Remove the Ignite demo set?</AlertDialogTitle>
+                  <AlertDialogHeader className="text-start sm:text-start">
+                    <AlertDialogTitle>{t("interactives.ui.removeDemoTitle")}</AlertDialogTitle>
                     <AlertDialogDescription>
-                      This deletes the {demoCount} sample {demoCount === 1 ? "request" : "requests"}. Your own requests are not affected.
+                      {t("interactives.ui.removeDemoDetail", { count: demoCount })}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>{t("interactives.ui.cancel")}</AlertDialogCancel>
                     <AlertDialogAction onClick={removeDemo} data-testid="button-confirm-remove-demo">
-                      Remove sample requests
+                      {t("interactives.ui.removeSamples")}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -142,27 +142,27 @@ export default function AutomationRouter() {
             )}
           </div>
         </div>
-        <ul className="grid gap-x-6 gap-y-2 text-sm md:grid-cols-2" aria-label="Rungs, lowest to highest">
+        <ul className="grid gap-x-6 gap-y-2 text-sm md:grid-cols-2" aria-label={t("interactives.ui.rungOrder")}>
           {RUNGS.map((r) => (
             <li key={r} className="flex items-start gap-2">
               <RouteBadge route={r} />
-              <span className="text-muted-foreground">{RUNG_DEFS[r].description}</span>
+              <span className="text-muted-foreground">{t(`interactives.content.rungs.${r}.description`)}</span>
             </li>
           ))}
         </ul>
       </div>
 
-      <LocalWorkBanner store={store} returnPath={PATH} noun="request" />
+      <LocalWorkBanner store={store} returnPath={PATH} />
 
       {store.error && (
         <Card>
           <CardContent className="p-4 text-sm text-destructive" role="alert">
-            Your saved requests could not be loaded. {apiErrorMessage(store.error)}
+            {t("interactives.ui.loadFailed")} {apiErrorMessage(store.error)}
           </CardContent>
         </Card>
       )}
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as "single" | "backlog")}>
+      <Tabs dir={i18n.dir()} value={tab} onValueChange={(v) => setTab(v as "single" | "backlog")}>
         <TabsList>
           <TabsTrigger value="single" data-testid="tab-single">
             {t("interactives.router.tabSingle")}
@@ -185,7 +185,7 @@ export default function AutomationRouter() {
                 </Button>
               </div>
               {store.isLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label="Loading" />
+                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label={t("interactives.ui.loading")} />
               ) : items.length === 0 ? (
                 <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground" data-testid="text-no-saved">
                   {t("interactives.router.noSavedRequests")}
@@ -199,15 +199,15 @@ export default function AutomationRouter() {
                         onClick={() => openItem(i.id)}
                         aria-current={i.id === selectedId ? "true" : undefined}
                         className={cn(
-                          "w-full rounded-md border px-3 py-2 text-left text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          "w-full rounded-md border px-3 py-2 text-start text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           i.id === selectedId ? "border-primary bg-primary/10" : "border-transparent",
                         )}
                         data-testid={`button-open-${i.id}`}
                       >
-                        <span className="line-clamp-2 font-medium text-foreground">{i.title}</span>
+                        <span className="line-clamp-2 font-medium text-foreground">{sampleText(i.title, "title", i.demoSet)}</span>
                         <span className="mt-1 flex items-center gap-1.5">
                           <RouteBadge route={i.resultLabel as Route | null} />
-                          {i.demoSet && <span className="text-xs text-muted-foreground">Sample</span>}
+                          {i.demoSet && <span className="text-xs text-muted-foreground">{t("interactives.ui.sample")}</span>}
                         </span>
                       </button>
                     </li>

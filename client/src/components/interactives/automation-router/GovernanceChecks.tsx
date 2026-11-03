@@ -1,4 +1,5 @@
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
+import { useTranslation } from "react-i18next";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -20,8 +21,8 @@ interface GovernanceChecksProps {
   onDismissSuggestion: (key: GovernanceKey) => void;
 }
 
-function valueLabel(v: boolean | null) {
-  return v === true ? "Yes" : v === false ? "No" : "Not sure";
+function valueLabel(v: boolean | null, t: (key: string) => string) {
+  return t(`interactives.ui.${v === true ? "yes" : v === false ? "no" : "notSure"}`);
 }
 
 function YesNo({
@@ -43,6 +44,7 @@ function YesNo({
   onDismiss: () => void;
   danger?: boolean;
 }) {
+  const { t, i18n } = useTranslation();
   const labelId = `gov-${id}-label`;
   const current = value === true ? "yes" : value === false ? "no" : "";
   return (
@@ -52,6 +54,7 @@ function YesNo({
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <RadioGroupPrimitive.Root
+          dir={i18n.dir()}
           value={current}
           onValueChange={(v) => onChange(v === "yes")}
           aria-labelledby={labelId}
@@ -71,13 +74,13 @@ function YesNo({
               )}
               data-testid={`radio-${id}-${opt}`}
             >
-              {opt === "yes" ? "Yes" : "No"}
+              {t(`interactives.ui.${opt}`)}
             </RadioGroupPrimitive.Item>
           ))}
         </RadioGroupPrimitive.Root>
         {value !== null && (
           <Button variant="ghost" size="sm" onClick={() => onChange(null)} data-testid={`button-clear-${id}`}>
-            Clear answer
+            {t("interactives.ui.clearAnswer")}
           </Button>
         )}
       </div>
@@ -88,16 +91,16 @@ function YesNo({
         >
           <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
           <span className="flex-1 min-w-[12rem]">
-            <span className="font-medium">AI suggests {valueLabel(suggestion.value)}</span>
-            <span className="text-muted-foreground"> (not counted until you confirm): {suggestion.reason}</span>
+            <span className="font-medium">{t("interactives.ui.aiSuggests", { value: valueLabel(suggestion.value, t) })}</span>
+            <span className="text-muted-foreground">{t("interactives.ui.confirmReason", { reason: suggestion.reason })}</span>
           </span>
           {suggestion.value !== null && (
             <Button size="sm" variant="secondary" onClick={onAccept} data-testid={`button-accept-${id}`}>
-              Use {valueLabel(suggestion.value)}
+              {t("interactives.ui.use", { value: valueLabel(suggestion.value, t) })}
             </Button>
           )}
           <Button size="sm" variant="ghost" onClick={onDismiss} data-testid={`button-dismiss-${id}`}>
-            Dismiss
+            {t("interactives.ui.dismiss")}
           </Button>
         </div>
       )}
@@ -113,14 +116,15 @@ export function GovernanceChecks({
   onAcceptSuggestion,
   onDismissSuggestion,
 }: GovernanceChecksProps) {
+  const { t } = useTranslation();
   return (
     <section aria-labelledby="governance-heading" className="space-y-4">
       <h3 id="governance-heading" className="text-base font-semibold text-foreground">
-        Governance checks
+        {t("interactives.ui.governanceChecks")}
       </h3>
       <YesNo
         id="consequentialDecision"
-        question={GOVERNANCE_QUESTIONS.consequentialDecision}
+        question={t("interactives.content.governance.consequentialDecision")}
         value={consequentialDecision}
         onChange={(v) => onChange("consequentialDecision", v)}
         suggestion={suggestions.consequentialDecision}
@@ -130,7 +134,7 @@ export function GovernanceChecks({
       />
       <YesNo
         id="namedOwner"
-        question={GOVERNANCE_QUESTIONS.namedOwner}
+        question={t("interactives.content.governance.namedOwner")}
         value={namedOwner}
         onChange={(v) => onChange("namedOwner", v)}
         suggestion={suggestions.namedOwner}

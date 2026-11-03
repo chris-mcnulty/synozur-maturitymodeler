@@ -73,15 +73,27 @@ export interface ImportParseResult {
 export const MAX_TITLE_LENGTH = 300;
 export const MAX_DESCRIPTION_LENGTH = 4000;
 
+type ImportTranslate = (key: string, values?: Record<string, unknown>) => string;
+const importMessages: Record<string, string> = {
+  emptyFile: "The file is empty.",
+  csvHeader: 'The first row must include a "title" column (and optionally "description").',
+  missingTitle: "Missing title; row skipped.",
+  longTitle: "Title is longer than {{max}} characters; row skipped.",
+  longDescription: "Description is longer than {{max}} characters; row skipped.",
+  longLine: "Line is longer than {{max}} characters; skipped.",
+};
+const englishImport: ImportTranslate = (key, values = {}) =>
+  importMessages[key.split(".").pop()!].replace(/\{\{(\w+)\}\}/g, (_, name) => String(values[name] ?? ""));
+
 /** Parse a CSV with `title` and optional `description` columns. */
-export function parseTitledCsv(text: string): ImportParseResult {
+export function parseTitledCsv(text: string, t: ImportTranslate = englishImport): ImportParseResult {
   const table = parseCsv(text);
-  if (table.length === 0) return { rows: [], issues: [{ line: 1, message: "The file is empty." }] };
+  if (table.length === 0) return { rows: [], issues: [{ line: 1, message: t("interactives.ui.emptyFile") }] };
   const header = table[0].map((h) => h.trim().toLowerCase());
   const titleIdx = header.indexOf("title");
   const descIdx = header.indexOf("description");
   if (titleIdx === -1) {
-    return { rows: [], issues: [{ line: 1, message: 'The first row must include a "title" column (and optionally "description").' }] };
+    return { rows: [], issues: [{ line: 1, message: t("interactives.ui.csvHeader") }] };
   }
   const rows: TitledRow[] = [];
   const issues: ImportIssue[] = [];
@@ -90,15 +102,15 @@ export function parseTitledCsv(text: string): ImportParseResult {
     const title = (cells[titleIdx] ?? "").trim();
     const description = descIdx === -1 ? "" : (cells[descIdx] ?? "").trim();
     if (!title) {
-      issues.push({ line, message: "Missing title; row skipped." });
+      issues.push({ line, message: t("interactives.ui.missingTitle") });
       return;
     }
     if (title.length > MAX_TITLE_LENGTH) {
-      issues.push({ line, message: `Title is longer than ${MAX_TITLE_LENGTH} characters; row skipped.` });
+      issues.push({ line, message: t("interactives.ui.longTitle", { max: MAX_TITLE_LENGTH }) });
       return;
     }
     if (description.length > MAX_DESCRIPTION_LENGTH) {
-      issues.push({ line, message: `Description is longer than ${MAX_DESCRIPTION_LENGTH} characters; row skipped.` });
+      issues.push({ line, message: t("interactives.ui.longDescription", { max: MAX_DESCRIPTION_LENGTH }) });
       return;
     }
     rows.push({ title, description });
@@ -107,14 +119,14 @@ export function parseTitledCsv(text: string): ImportParseResult {
 }
 
 /** Parse pasted text: one request per line. */
-export function parseLines(text: string): ImportParseResult {
+export function parseLines(text: string, t: ImportTranslate = englishImport): ImportParseResult {
   const rows: TitledRow[] = [];
   const issues: ImportIssue[] = [];
   text.split(/\r?\n/).forEach((raw, i) => {
     const title = raw.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").trim();
     if (!title) return;
     if (title.length > MAX_TITLE_LENGTH) {
-      issues.push({ line: i + 1, message: `Line is longer than ${MAX_TITLE_LENGTH} characters; skipped.` });
+      issues.push({ line: i + 1, message: t("interactives.ui.longLine", { max: MAX_TITLE_LENGTH }) });
       return;
     }
     rows.push({ title, description: "" });

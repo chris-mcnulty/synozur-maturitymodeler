@@ -29,7 +29,7 @@ function isTypingTarget(target: EventTarget | null) {
  * (←/→, PageUp/PageDown for presenter clickers, Esc to exit).
  */
 export function PresentationFrame({ label, children, onExit, onNext, onPrev, onKey }: PresentationFrameProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [scale, setScale] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -54,10 +54,10 @@ export function PresentationFrame({ label, children, onExit, onNext, onPrev, onK
         e.preventDefault();
         return;
       }
-      if ((e.key === "ArrowRight" || e.key === "PageDown") && onNext) {
+      if ((e.key === (i18n.dir() === "rtl" ? "ArrowLeft" : "ArrowRight") || e.key === "PageDown") && onNext) {
         e.preventDefault();
         onNext();
-      } else if ((e.key === "ArrowLeft" || e.key === "PageUp") && onPrev) {
+      } else if ((e.key === (i18n.dir() === "rtl" ? "ArrowRight" : "ArrowLeft") || e.key === "PageUp") && onPrev) {
         e.preventDefault();
         onPrev();
       } else if (e.key === "Escape" && !document.fullscreenElement) {
@@ -67,7 +67,7 @@ export function PresentationFrame({ label, children, onExit, onNext, onPrev, onK
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [onKey, onNext, onPrev, onExit]);
+  }, [onKey, onNext, onPrev, onExit, i18n, i18n.resolvedLanguage]);
 
   useEffect(() => {
     rootRef.current?.focus();
@@ -91,6 +91,7 @@ export function PresentationFrame({ label, children, onExit, onNext, onPrev, onK
       data-testid="presentation-frame"
     >
       <section
+        dir={i18n.dir()}
         aria-label={label}
         className="relative shrink-0 overflow-hidden bg-[#0b0b12] text-white"
         style={{
@@ -102,7 +103,7 @@ export function PresentationFrame({ label, children, onExit, onNext, onPrev, onK
       >
         {children}
       </section>
-      <div className="absolute right-3 top-3 flex gap-2">
+      <div className="absolute end-3 top-3 flex gap-2">
         <button
           type="button"
           onClick={toggleFullscreen}

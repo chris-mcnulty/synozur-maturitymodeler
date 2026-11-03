@@ -12,6 +12,8 @@ export interface ClientDerivedItem {
 
 export interface ClientInteractive extends InteractiveDefinition {
   icon: LucideIcon;
+  nameKey: string;
+  descriptionKey: string;
   /** Same derivation the server applies; used for items kept in this browser. */
   derive(rawPayload: unknown, ctx: { today: string; previous?: unknown }): ClientDerivedItem;
   demoSets: Record<string, { label: string; items: () => Array<{ title: string; description: string; payload: unknown }> }>;
@@ -20,6 +22,8 @@ export interface ClientInteractive extends InteractiveDefinition {
 const CLIENT_EXTRAS: Record<string, Omit<ClientInteractive, keyof InteractiveDefinition>> = {
   "automation-router": {
     icon: RouteIcon,
+    nameKey: "interactives.ui.name",
+    descriptionKey: "interactives.ui.description",
     derive: (raw, ctx) => deriveRouterItem(raw, ctx),
     demoSets: {
       [IGNITE_DEMO_SET]: { label: "Ignite demo", items: igniteDemoItems },

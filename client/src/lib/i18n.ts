@@ -1,6 +1,7 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
+import { INTERACTIVE_LOCALES, interactiveTranslations } from "./interactives/translations";
 
 export type SupportedLocale = "en" | "es" | "fr" | "de" | "ar";
 
@@ -42,41 +43,6 @@ const resources = {
         admin: "Admin",
         insights: "Insights",
         language: "Language",
-      },
-      interactives: {
-        navLabel: "Interactives",
-        hubTitle: "Interactives",
-        hubSubtitle: "Decision tools for planning work. Use them without signing in; sign in to save your work to your account.",
-        open: "Open",
-        backToHub: "All interactives",
-        savedLocally: "Your work is saved in this browser only.",
-        signInToSave: "Sign in to save it to your account",
-        pendingLocal_one: "You have {{count}} request saved in this browser.",
-        pendingLocal_other: "You have {{count}} requests saved in this browser.",
-        moveToAccount: "Save to my account",
-        discardLocal: "Discard",
-        present: "Present",
-        exitPresentation: "Exit presentation",
-        fullScreen: "Full screen",
-        router: {
-          tabSingle: "Route a request",
-          tabBacklog: "Backlog",
-          newRequest: "New request",
-          save: "Save request",
-          saveChanges: "Save changes",
-          saved: "Saved",
-          unsaved: "Unsaved changes",
-          delete: "Delete",
-          printCard: "Routing card",
-          loadDemo: "Load Ignite demo",
-          removeDemo: "Remove demo set",
-          suggest: "Suggest scores with AI",
-          suggestSignIn: "Sign in to use AI suggestions",
-          exportCsv: "Export CSV",
-          savedRequests: "Your requests",
-          noSavedRequests: "No saved requests yet. Score a request and save it, paste a backlog, or load the Ignite demo.",
-          emptyBacklog: "Your backlog is empty. Paste one request per line or upload a CSV with title and description columns.",
-        },
       },
       landing: {
         heroTitle: "Digital Transformation Maturity Models",
@@ -779,6 +745,10 @@ const resources = {
     },
   },
 };
+
+for (const locale of INTERACTIVE_LOCALES) {
+  Object.assign(resources[locale].translation, { interactives: interactiveTranslations(locale) });
+}
 
 i18n
   .use(LanguageDetector)

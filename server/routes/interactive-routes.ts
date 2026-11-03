@@ -44,6 +44,7 @@ const bulkSchema = z.object({
 const suggestSchema = z.object({
   title: titleSchema,
   description: descriptionSchema.default(""),
+  locale: z.enum(["en", "es", "fr", "de", "ar"]).default("en"),
 });
 
 type InteractiveRequest = Request & { interactive?: ServerInteractive };
@@ -179,12 +180,12 @@ export function registerInteractiveRoutes(app: Express) {
 
   app.post("/api/interactives/automation-router/suggest", ensureAuthenticated, async (req, res) => {
     try {
-      const { title, description } = suggestSchema.parse(req.body);
+      const { title, description, locale } = suggestSchema.parse(req.body);
       const id = userId(req);
       if (!takeSuggestToken(id)) {
         return res.status(429).json({ error: "You've used AI suggestions a lot this hour. Try again later or score it yourself." });
       }
-      const suggestion = await suggestRouterScores(title, description);
+      const suggestion = await suggestRouterScores(title, description, locale);
       const config = await providerRegistry.getActiveConfig().catch(() => null);
       storage
         .createAiUsageLog({

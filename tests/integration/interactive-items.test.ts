@@ -165,4 +165,18 @@ describe('Interactive items API', () => {
     expect(res.body.scores.taskShape).toEqual({ score: 2, reason: 'Several steps.' });
     expect(res.body.namedOwner.value).toBeNull();
   });
+
+  it('passes the selected language to AI reasons and rejects unsupported languages', async () => {
+    const { aiService } = await import('../../server/services/ai-service');
+    const user = await harness.createUser('user');
+    const app = await buildApp(user);
+    for (const [locale, language] of Object.entries({ es: 'Spanish', fr: 'French', de: 'German', ar: 'Arabic' })) {
+      const res = await request(app).post(`${BASE}/suggest`).send({ title: 'Prep me for meetings', locale });
+      expect(res.status).toBe(200);
+      const call = vi.mocked(aiService.generateWithSystemPrompt).mock.calls.at(-1)!;
+      expect(call[1]).toContain(`Write every reason in ${language}. Keep JSON keys unchanged.`);
+    }
+    const invalid = await request(app).post(`${BASE}/suggest`).send({ title: 'Example', locale: 'xx' });
+    expect(invalid.status).toBe(400);
+  });
 });

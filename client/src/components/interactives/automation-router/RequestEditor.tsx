@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
+import { useRouterTranslation } from "@/lib/interactives/use-router-translation";
 import { Loader2, Printer, Save, Sparkles, Trash2, MonitorPlay } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -85,7 +85,7 @@ export function RequestEditor({
   signedIn: boolean;
   onSelect: (id: string | null) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n, translate, sampleText } = useRouterTranslation();
   const { toast } = useToast();
   // The parent remounts this editor (key) when a different item is selected.
   const [baseline, setBaseline] = useState<Draft>(() => draftFrom(item));
@@ -94,7 +94,7 @@ export function RequestEditor({
   const [saving, setSaving] = useState(false);
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline);
-  const result = useMemo(() => routeRequest(toRouterInput(draft.payload), toIsoDate(new Date())), [draft.payload]);
+  const result = useMemo(() => routeRequest(toRouterInput(draft.payload), toIsoDate(new Date()), translate), [draft.payload, t, i18n.resolvedLanguage]);
   // Saved items keep their original revisit date while the step-down still applies.
   const displayResult =
     result.revisitDate && item?.payload.result?.revisitDate ? { ...result, revisitDate: item.payload.result.revisitDate } : result;
@@ -110,6 +110,7 @@ export function RequestEditor({
       apiRequest("/api/interactives/automation-router/suggest", "POST", {
         title: draft.title,
         description: draft.description,
+        locale: i18n.resolvedLanguage?.split("-")[0] ?? "en",
       }),
     onSuccess: (data) => {
       setPending({
@@ -118,11 +119,11 @@ export function RequestEditor({
         namedOwner: data.namedOwner,
       });
       toast({
-        title: "AI suggestions ready",
-        description: "Review each suggestion. Nothing counts toward the route until you confirm it.",
+        title: t("interactives.ui.aiReady"),
+        description: t("interactives.ui.aiReview"),
       });
     },
-    onError: (err) => toast({ title: "No suggestions", description: apiErrorMessage(err), variant: "destructive" }),
+    onError: (err) => toast({ title: t("interactives.ui.noSuggestions"), description: apiErrorMessage(err), variant: "destructive" }),
   });
 
   const setPayload = (fn: (p: RouterPayload) => RouterPayload) => setDraft((d) => ({ ...d, payload: fn(d.payload) }));
@@ -143,7 +144,7 @@ export function RequestEditor({
   const handleSave = async () => {
     const title = draft.title.trim();
     if (!title) {
-      toast({ title: "Add a title", description: "Give the request a short title before saving.", variant: "destructive" });
+      toast({ title: t("interactives.ui.addTitle"), description: t("interactives.ui.titleRequired"), variant: "destructive" });
       document.getElementById("request-title")?.focus();
       return;
     }
@@ -159,12 +160,12 @@ export function RequestEditor({
         const created = await store.create({ title, description: draft.description, payload: draft.payload });
         toast({
           title: t("interactives.router.saved"),
-          description: signedIn ? undefined : "Saved in this browser. Sign in to keep it in your account.",
+          description: signedIn ? undefined : t("interactives.ui.localSaved"),
         });
         onSelect(created.id);
       }
     } catch (err) {
-      toast({ title: "Could not save", description: apiErrorMessage(err), variant: "destructive" });
+      toast({ title: t("interactives.ui.saveFailed"), description: apiErrorMessage(err), variant: "destructive" });
     } finally {
       setSaving(false);
     }
@@ -175,18 +176,18 @@ export function RequestEditor({
     try {
       await store.remove(item.id);
       onSelect(null);
-      toast({ title: "Request deleted" });
+      toast({ title: t("interactives.ui.deleted") });
     } catch (err) {
-      toast({ title: "Could not delete", description: apiErrorMessage(err), variant: "destructive" });
+      toast({ title: t("interactives.ui.deleteFailed"), description: apiErrorMessage(err), variant: "destructive" });
     }
   };
 
   const aiDisabledReason = !signedIn
     ? t("interactives.router.suggestSignIn")
     : aiStatus && !aiStatus.available
-      ? "AI suggestions are not configured for Orion right now."
+      ? t("interactives.ui.aiUnavailable")
       : !draft.title.trim()
-        ? "Add a title first so the AI has something to score."
+        ? t("interactives.ui.aiNeedsTitle")
         : null;
 
   return (
@@ -195,20 +196,20 @@ export function RequestEditor({
         <Card>
           <CardContent className="space-y-4 p-5">
             <div className="space-y-1.5">
-              <Label htmlFor="request-title">Request title</Label>
+              <Label htmlFor="request-title">{t("interactives.ui.requestTitle")}</Label>
               <Input
                 id="request-title"
-                value={draft.title}
+                value={sampleText(draft.title, "title", item?.demoSet)}
                 maxLength={MAX_TITLE_LENGTH}
                 onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
                 data-testid="input-request-title"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="request-description">Description (optional)</Label>
+              <Label htmlFor="request-description">{t("interactives.ui.descriptionOptional")}</Label>
               <Textarea
                 id="request-description"
-                value={draft.description}
+                value={sampleText(draft.description, "description", item?.demoSet)}
                 maxLength={MAX_DESCRIPTION_LENGTH}
                 rows={3}
                 onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))}
@@ -250,7 +251,7 @@ export function RequestEditor({
               )}
               {pendingCount > 0 && (
                 <span className="text-sm font-medium text-primary" role="status" data-testid="text-pending-suggestions">
-                  {pendingCount} AI {pendingCount === 1 ? "suggestion is" : "suggestions are"} waiting for your confirmation.
+                  {t("interactives.ui.pending", { count: pendingCount })}
                 </span>
               )}
             </div>
@@ -298,8 +299,9 @@ export function RequestEditor({
               onDismissSuggestion={(key) => setPending((s) => ({ ...s, [key]: null }))}
             />
             <div className="space-y-1.5 max-w-sm">
-              <Label htmlFor="gut-answer">Your gut answer (optional)</Label>
+              <Label htmlFor="gut-answer">{t("interactives.ui.gutOptional")}</Label>
               <Select
+                dir={i18n.dir()}
                 value={draft.payload.gutAnswer ?? "none"}
                 onValueChange={(v) => setPayload((p) => ({ ...p, gutAnswer: v === "none" ? null : (v as Route) }))}
               >
@@ -307,15 +309,15 @@ export function RequestEditor({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">No gut answer</SelectItem>
+                  <SelectItem value="none">{t("interactives.ui.noGut")}</SelectItem>
                   {ROUTES.map((r) => (
                     <SelectItem key={r} value={r}>
-                      {routeLabel(r)}
+                      {routeLabel(r, t)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">Compare your instinct with the routed answer.</p>
+              <p className="text-xs text-muted-foreground">{t("interactives.ui.compareGut")}</p>
             </div>
           </CardContent>
         </Card>
@@ -343,19 +345,19 @@ export function RequestEditor({
               </Button>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="ghost" aria-label="Delete request" data-testid="button-delete-request">
+                  <Button variant="ghost" aria-label={t("interactives.ui.deleteRequest")} data-testid="button-delete-request">
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Delete this request?</AlertDialogTitle>
-                    <AlertDialogDescription>"{item.title}" will be removed. This cannot be undone.</AlertDialogDescription>
+                  <AlertDialogHeader className="text-start sm:text-start">
+                    <AlertDialogTitle>{t("interactives.ui.deleteTitle")}</AlertDialogTitle>
+                    <AlertDialogDescription>{t("interactives.ui.deleteDetail", { title: sampleText(item.title, "title", item.demoSet) })}</AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>{t("interactives.ui.cancel")}</AlertDialogCancel>
                     <AlertDialogAction onClick={handleDelete} data-testid="button-confirm-delete">
-                      Delete
+                      {t("interactives.router.delete")}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -371,7 +373,7 @@ export function RequestEditor({
         <RouteResultCard result={displayResult} gutAnswer={draft.payload.gutAnswer} />
         <Card>
           <CardContent className="p-4">
-            <h3 className="mb-2 text-sm font-semibold text-foreground">Routing grid</h3>
+            <h3 className="mb-2 text-sm font-semibold text-foreground">{t("interactives.ui.grid")}</h3>
             <RoutingGrid
               scores={draft.payload.scores as Record<SignalKey, Score | null>}
               decidingSignals={result.decidingSignals}
