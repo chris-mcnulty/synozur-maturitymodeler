@@ -113,3 +113,17 @@ mtime_ms = 1790971549769
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/9853d91b-b3d1-408e-a8c9-0c28828d23dd/bc7673bb-a24a-41df-80d7-dde3df58d305"
 storage_version_token = "1790971715271696"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "H8rUbyL6-1rG-v5kyeRds"
+uri = "file://documents/Orion_Automation_Router_Next_Step_Grounding_Guide.md"
+type = "text"
+title = "Automation Router Grounding Guide — Revised Draft"
+description = "Updated guide covering the public routing result, Get started building invitation, free-account starters, administrator-managed guide versions, and governance safeguards."
+logical_id = "376069c8-71dc-4219-ad7d-a1aa93fb64c6"
+content_hash = "sha256:e7ad5073f835f28b24c3dd3b26051a7278bf7e19bb859f448d15b02b2fda1b98"
+size = 34079
+mtime_ms = 1793749062923
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/376069c8-71dc-4219-ad7d-a1aa93fb64c6/70ece744-7777-45be-a618-67c2f7c8e941"
+storage_version_token = "1793749071447688"
+content_type = "text/markdown"

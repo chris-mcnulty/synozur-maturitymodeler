@@ -13,6 +13,12 @@ Interactives are a separate module from assessments: they score pieces of work, 
 - AI features use the admin-configured provider chain (Foundry), never the Replit OpenAI integration; AI-suggested values must be confirmed one by one before they count.
 - Stage/presentation views use explicit high-contrast colours, not theme tokens, and live "what if" edits on stage are never saved.
 
+Keep the route and explanation public, then invite users to "Get started building." Any signed-in user may generate a personalized starter; only Orion administrators may upload and activate grounding guides.
+
+**Why:** the user chose an account-based starter benefit after routing, rather than gating the route or limiting starters to paid users.
+
+**How to apply:** preserve the request through sign-in, keep next-step generation separate from score suggestions, and scope the guide to this interactive rather than assessment or company-wide grounding.
+
 Keep stored routing output language-independent (canonical English) and localize explanations from the original inputs when displaying them. Never translate user-authored request text; only untouched built-in examples may be localized.
 
 **Why:** users can switch languages after saving, including for requests saved before localization existed. Changing language must not rewrite their saved work or restart a saved revisit period.
