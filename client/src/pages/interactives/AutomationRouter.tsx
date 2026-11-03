@@ -173,7 +173,7 @@ export default function AutomationRouter() {
         </TabsList>
 
         <TabsContent value="single" className="mt-4">
-          <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
             <aside aria-labelledby="saved-requests-heading" className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <h2 id="saved-requests-heading" className="text-sm font-semibold text-foreground">

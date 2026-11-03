@@ -107,7 +107,12 @@ export default function AutomationRouterCard() {
 
         <section>
           <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-700">{t("interactives.ui.signals")}</h2>
-          <table className="w-full border-collapse text-sm">
+          <table className="w-full table-fixed border-collapse text-sm [overflow-wrap:anywhere] print:table-auto print:[overflow-wrap:normal]">
+            <colgroup>
+              <col className="w-[28%] print:w-auto" />
+              <col className="w-[14%] print:w-auto" />
+              <col className="w-[58%] print:w-auto" />
+            </colgroup>
             <thead>
               <tr className="border-b border-gray-300 text-start">
                 <th className="py-1 pe-2 font-semibold">{t("interactives.ui.signal")}</th>

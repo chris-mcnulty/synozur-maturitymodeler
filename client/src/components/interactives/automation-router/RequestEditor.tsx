@@ -191,7 +191,7 @@ export function RequestEditor({
         : null;
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
       <div className="space-y-6">
         <Card>
           <CardContent className="space-y-4 p-5">

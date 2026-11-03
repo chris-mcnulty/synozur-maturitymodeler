@@ -39,6 +39,31 @@ registry under test lives at `server/services/ai-providers/registry.ts`.
 
 ## Continuous integration
 
+### Interactives language and layout regression
+
+Run `npm run test:interactives-i18n` (or let the full Playwright suite discover
+`e2e/interactives-i18n.spec.ts`). Chromium must be installed, and the app must
+be running or able to start through Playwright's `webServer`.
+
+For the Replit workspace's existing workflow and Chromium:
+
+```sh
+E2E_NO_SERVER=1 E2E_BASE_URL=https://$REPLIT_DEV_DOMAIN \
+E2E_CHROMIUM_EXECUTABLE_PATH=/repl/tools/bin/chromium \
+npm run test:interactives-i18n
+```
+
+The suite covers English, Spanish, French, German, and Arabic at 375, 768,
+and 1440px widths: live language round trips with an unsaved draft, old English
+results and printable cards (including preserved revisit dates), and scaled
+presentation grids with RTL column order, Tab/Shift+Tab, button activation,
+reveal/reset, directional arrows, PageUp/PageDown, boundaries, and Escape.
+It uses fresh browser contexts with localStorage-only fixtures and intercepted
+anonymous authentication. Account reads and all API writes are blocked and
+fail the test; no accounts or real saved requests are created or modified.
+Fixtures seed only once, so reloads cannot hide a storage mutation. Video is
+disabled for this suite; failure screenshots and traces remain enabled.
+
 Both suites run automatically on every pull request and on every push to
 `main` via the [`Tests` workflow](../.github/workflows/test.yml):
 

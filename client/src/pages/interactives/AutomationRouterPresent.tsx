@@ -65,7 +65,9 @@ export default function AutomationRouterPresent() {
   const onKey = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === " " || e.key === "Enter") {
-        if ((e.target as HTMLElement | null)?.tagName === "BUTTON" && e.key === "Enter") return false;
+        // Let native button activation handle both Enter and Space. Otherwise
+        // the stage shortcut swallows Space before a grid cell can be selected.
+        if ((e.target as HTMLElement | null)?.closest("button")) return false;
         setRevealed((r) => !r);
         return true;
       }
