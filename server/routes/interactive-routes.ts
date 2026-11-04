@@ -16,6 +16,7 @@ import { suggestRouterScores, SuggestionFormatError } from "../services/interact
 import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from "@shared/interactives/csv";
 import { storage } from "../storage";
 import { providerRegistry } from "../services/ai-providers/registry";
+import { registerRouterStarterRoutes } from "./router-starter-routes";
 
 const titleSchema = z.string().trim().min(1, "Title is required").max(MAX_TITLE_LENGTH);
 const descriptionSchema = z.string().trim().max(MAX_DESCRIPTION_LENGTH);
@@ -91,6 +92,7 @@ function takeSuggestToken(id: string): boolean {
 }
 
 export function registerInteractiveRoutes(app: Express) {
+  registerRouterStarterRoutes(app);
   const base = "/api/interactives/:slug";
 
   app.get(`${base}/items`, ensureAuthenticated, resolveInteractive, async (req: InteractiveRequest, res) => {

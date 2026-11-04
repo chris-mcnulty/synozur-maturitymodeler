@@ -686,6 +686,9 @@ export const knowledgeDocuments = pgTable("knowledge_documents", {
   fileSize: integer("file_size").notNull(), // in bytes
   fileType: text("file_type").notNull(), // pdf, docx, doc, txt, md
   scope: text("scope").notNull(), // company-wide, model-specific
+  interactiveSlug: text("interactive_slug"),
+  content: text("content"), // Private Markdown grounding, never a public object URL
+  versionLabel: text("version_label"),
   modelId: varchar("model_id").references(() => models.id, { onDelete: "cascade" }), // null for company-wide docs
   description: text("description"),
   uploadedBy: varchar("uploaded_by").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -696,6 +699,27 @@ export const insertKnowledgeDocumentSchema = createInsertSchema(knowledgeDocumen
   id: true,
   uploadedAt: true,
 });
+
+// A singleton pointer per interactive makes activation atomic and keeps uploaded
+// guide versions immutable. The original source is private database text.
+export const interactiveGrounding = pgTable("interactive_grounding", {
+  slug: text("slug").primaryKey(),
+  documentId: varchar("document_id").references(() => knowledgeDocuments.id, { onDelete: "restrict" }),
+  activatedBy: varchar("activated_by").references(() => users.id, { onDelete: "set null" }),
+  activatedAt: timestamp("activated_at").defaultNow().notNull(),
+});
+
+export const interactiveStarterPlans = pgTable("interactive_starter_plans", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  itemId: varchar("item_id").notNull().references(() => interactiveItems.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  guideId: varchar("guide_id").notNull().references(() => knowledgeDocuments.id, { onDelete: "restrict" }),
+  guideVersion: text("guide_version").notNull(),
+  inputHash: text("input_hash").notNull(),
+  locale: text("locale").notNull(),
+  content: json("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [index("interactive_starter_item_idx").on(table.userId, table.itemId)]);
 
 // Assessment tags table for categorizing and grouping assessments
 export const assessmentTags = pgTable("assessment_tags", {

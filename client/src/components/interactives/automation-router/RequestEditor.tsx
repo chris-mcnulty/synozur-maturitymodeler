@@ -24,6 +24,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { apiErrorMessage } from "@/lib/interactives/errors";
+import { openPresentationPopout, presentationWindowUrl } from "@/lib/interactives/presentation-window";
 import type { InteractiveItemRecord, InteractiveItemsStore } from "@/hooks/use-interactive-items";
 import {
   SIGNAL_KEYS,
@@ -46,6 +47,7 @@ import { SignalPicker, type ScoreSuggestion } from "./SignalPicker";
 import { GovernanceChecks, type BooleanSuggestion } from "./GovernanceChecks";
 import { RouteResultCard } from "./RouteResultCard";
 import { RoutingGrid } from "./RoutingGrid";
+import { BuildStarter } from "./BuildStarter";
 
 interface SuggestionResponse {
   scores: Record<SignalKey, ScoreSuggestion>;
@@ -168,6 +170,41 @@ export function RequestEditor({
       toast({ title: t("interactives.ui.saveFailed"), description: apiErrorMessage(err), variant: "destructive" });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const prepareStarter = async (): Promise<string | null> => {
+    const title = draft.title.trim();
+    if (!title) {
+      toast({ title: t("interactives.ui.addTitle"), description: t("interactives.ui.titleRequired"), variant: "destructive" });
+      document.getElementById("request-title")?.focus();
+      return null;
+    }
+    try {
+      let savedId: string;
+      if (item) {
+        const saved = await store.update(item.id, { title, description: draft.description, payload: draft.payload });
+        savedId = saved.id;
+        setDraft({ ...draft, title });
+        setBaseline({ ...draft, title });
+      } else {
+        const created = await store.create({ title, description: draft.description, payload: draft.payload });
+        savedId = created.id;
+        setDraft({ ...draft, title });
+        setBaseline({ ...draft, title });
+        onSelect(created.id);
+      }
+      if (!signedIn) {
+        sessionStorage.setItem("orion:automation-router:pending-starter", JSON.stringify({
+          title, description: draft.description, payload: draft.payload, localId: savedId,
+        }));
+        window.location.href = `/auth?redirect=${encodeURIComponent("/interactives/automation-router?routerReturn=1")}`;
+        return null;
+      }
+      return savedId;
+    } catch (err) {
+      toast({ title: t("interactives.ui.saveFailed"), description: apiErrorMessage(err), variant: "destructive" });
+      return null;
     }
   };
 
@@ -338,10 +375,10 @@ export function RequestEditor({
                 </Link>
               </Button>
               <Button variant="outline" asChild>
-                <Link href={`/interactives/automation-router/present?item=${item.id}`} data-testid="link-present-item">
+                <a href={presentationWindowUrl(item.id)} target="_blank" rel="noopener noreferrer" onClick={openPresentationPopout} title={t("interactives.popoutHint")} data-testid="link-present-item">
                   <MonitorPlay className="mr-2 h-4 w-4" aria-hidden="true" />
-                  {t("interactives.present")}
-                </Link>
+                  {t("interactives.presentPopout")}
+                </a>
               </Button>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
@@ -371,6 +408,7 @@ export function RequestEditor({
           )}
         </div>
         <RouteResultCard result={displayResult} gutAnswer={draft.payload.gutAnswer} />
+        {displayResult.route && <BuildStarter itemId={item?.id ?? null} route={displayResult.route} dirty={dirty} ownerConfirmed={draft.payload.namedOwner === true} signedIn={signedIn} onPrepare={prepareStarter} />}
         <Card>
           <CardContent className="p-4">
             <h3 className="mb-2 text-sm font-semibold text-foreground">{t("interactives.ui.grid")}</h3>

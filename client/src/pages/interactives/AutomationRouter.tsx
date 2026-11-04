@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearch } from "wouter";
 import { Helmet } from "react-helmet-async";
 import { useRouterTranslation } from "@/lib/interactives/use-router-translation";
@@ -20,6 +20,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useInteractiveItems, type InteractiveItemRecord } from "@/hooks/use-interactive-items";
 import { apiErrorMessage } from "@/lib/interactives/errors";
+import { openPresentationPopout, presentationWindowUrl } from "@/lib/interactives/presentation-window";
 import { cn } from "@/lib/utils";
 import { RequestEditor } from "@/components/interactives/automation-router/RequestEditor";
 import { BacklogView } from "@/components/interactives/automation-router/BacklogView";
@@ -40,11 +41,41 @@ export default function AutomationRouter() {
   const [tab, setTab] = useState<"single" | "backlog">("single");
   const [selectedId, setSelectedId] = useState<string | null>(() => new URLSearchParams(search).get("item"));
   const [demoBusy, setDemoBusy] = useState(false);
+  const returningStarter = useRef(false);
 
   const items = store.items as Item[];
   const selected = items.find((i) => i.id === selectedId) ?? null;
   const demoCount = items.filter((i) => i.demoSet === IGNITE_DEMO_SET).length;
   const signedIn = store.mode === "account";
+
+  useEffect(() => {
+    if (!signedIn || returningStarter.current) return;
+    if (new URLSearchParams(search).get("routerReturn") !== "1") return;
+    const raw = sessionStorage.getItem("orion:automation-router:pending-starter");
+    if (!raw) return;
+    const claimKey = "orion:automation-router:pending-starter:claim";
+    const claimTime = Number(sessionStorage.getItem(claimKey) ?? 0);
+    if (claimTime && Date.now() - claimTime < 60_000) return;
+    if (claimTime) sessionStorage.removeItem(claimKey);
+    let pending: { title: string; description: string; payload: StoredRouterPayload; localId?: string };
+    try { pending = JSON.parse(raw); } catch { sessionStorage.removeItem("orion:automation-router:pending-starter"); return; }
+    returningStarter.current = true;
+    sessionStorage.setItem(claimKey, String(Date.now()));
+    void store.create({ title: pending.title, description: pending.description, payload: pending.payload })
+      .then(async (created) => {
+        sessionStorage.removeItem("orion:automation-router:pending-starter");
+        sessionStorage.removeItem("orion:automation-router:pending-starter:claim");
+        if (pending.localId) store.removeLocalItem(pending.localId);
+        setSelectedId(created.id);
+        setTab("single");
+        toast({ title: "Request saved to your account", description: "Your build starter is ready to generate when you choose." });
+      })
+      .catch((err) => {
+        returningStarter.current = false;
+        sessionStorage.removeItem("orion:automation-router:pending-starter:claim");
+        toast({ title: t("interactives.ui.saveFailed"), description: apiErrorMessage(err), variant: "destructive" });
+      });
+  }, [signedIn, store.create, store.removeLocalItem, toast, t, search]);
 
   // A selected item that disappears (deleted elsewhere) falls back to a new request.
   useEffect(() => {
@@ -107,10 +138,10 @@ export default function AutomationRouter() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
-              <Link href={`${PATH}/present`} data-testid="link-present">
+              <a href={presentationWindowUrl()} target="_blank" rel="noopener noreferrer" onClick={openPresentationPopout} title={t("interactives.popoutHint")} data-testid="link-present">
                 <MonitorPlay className="mr-2 h-4 w-4" aria-hidden="true" />
-                {t("interactives.present")}
-              </Link>
+                {t("interactives.presentPopout")}
+              </a>
             </Button>
             <Button variant="outline" onClick={loadDemo} disabled={demoBusy} data-testid="button-load-demo">
               {demoBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : <Sparkles className="mr-2 h-4 w-4" aria-hidden="true" />}

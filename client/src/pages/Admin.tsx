@@ -106,6 +106,9 @@ const AdminGuideSection = lazy(() =>
 const RemediationMessaging = lazy(() =>
   import("@/components/admin/RemediationMessaging").then((m) => ({ default: m.RemediationMessaging })),
 );
+const RouterGroundingManagement = lazy(() =>
+  import("@/components/interactives/RouterGroundingManagement").then((m) => ({ default: m.RouterGroundingManagement })),
+);
 import {
   Sidebar,
   SidebarContent,
@@ -4612,6 +4615,12 @@ export default function Admin() {
                       Manage documents and resources for AI-enhanced assessments
                     </p>
                   </div>
+
+                  {isGlobalAdminUser(currentUser) && (
+                    <Suspense fallback={<SectionFallback />}>
+                      <RouterGroundingManagement />
+                    </Suspense>
+                  )}
 
                   {/* Upload Card */}
                   <Card className="p-6">

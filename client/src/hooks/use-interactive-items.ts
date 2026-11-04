@@ -199,6 +199,9 @@ export function useInteractiveItems<P = unknown>(slug: string) {
       try {
         const saved: InteractiveItemRecord<P> = await apiRequest(`${base}/items/${id}`, "PATCH", patch);
         setServerItems((items) => items.map((i) => (i.id === id ? saved : i)));
+        // A saved edit changes the starter's input identity even after the
+        // editor clears its local dirty flag.
+        await queryClient.invalidateQueries({ queryKey: [`${base}/items`, id, "starter"] });
         return saved;
       } catch (err) {
         queryClient.setQueryData(queryKey, snapshot);
@@ -255,16 +258,28 @@ export function useInteractiveItems<P = unknown>(slug: string) {
 
   /** Signed in with items still in this browser: move them into the account. */
   const migrateLocal = useCallback(async () => {
-    const pending = readLocal<P>(slug);
+    const allLocal = readLocal<P>(slug);
+    let protectedLocalId: string | undefined;
+    try {
+      const intent = JSON.parse(sessionStorage.getItem("orion:automation-router:pending-starter") ?? "null");
+      protectedLocalId = typeof intent?.localId === "string" ? intent.localId : undefined;
+    } catch {
+      protectedLocalId = undefined;
+    }
+    const pending = allLocal.filter((item) => item.id !== protectedLocalId);
     if (!signedIn || pending.length === 0) return 0;
     await bulkCreate(
       pending.map((i) => ({ title: i.title, description: i.description, payload: i.payload, demoSet: i.demoSet })),
     );
-    writeLocal(slug, []);
+    const migratedIds = new Set(pending.map((item) => item.id));
+    writeLocal(slug, readLocal<P>(slug).filter((item) => !migratedIds.has(item.id)));
     return pending.length;
   }, [signedIn, slug, bulkCreate]);
 
   const discardLocal = useCallback(() => writeLocal(slug, []), [slug]);
+  const removeLocalItem = useCallback((id: string) => {
+    writeLocal(slug, readLocal<P>(slug).filter((item) => item.id !== id));
+  }, [slug]);
 
   const items = signedIn ? serverQuery.data ?? [] : localItems;
 
@@ -284,6 +299,7 @@ export function useInteractiveItems<P = unknown>(slug: string) {
     removeDemoSet,
     migrateLocal,
     discardLocal,
+    removeLocalItem,
   };
 }
 

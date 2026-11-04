@@ -51,7 +51,13 @@ export default function AutomationRouterPresent() {
     [deck.length, current],
   );
 
-  const exit = useCallback(() => setLocation(ROUTER_PATH), [setLocation]);
+  const isPopout = new URLSearchParams(search).get("popout") === "1";
+  const exit = useCallback(() => {
+    // A script-opened presentation closes without navigating the laptop.
+    // If the browser refuses close (e.g. a manually opened URL), exit normally.
+    if (isPopout) window.close();
+    setLocation(ROUTER_PATH);
+  }, [setLocation, isPopout]);
 
   const payload: RouterPayload | null = item
     ? (() => {

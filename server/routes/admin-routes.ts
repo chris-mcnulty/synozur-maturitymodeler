@@ -652,15 +652,12 @@ export function registerAdminRoutes(app: Express) {
     try {
       const { scope, modelId } = req.query;
       
-      let query = db.select().from(schema.knowledgeDocuments);
-      
-      if (scope) {
-        query = query.where(eq(schema.knowledgeDocuments.scope, scope as string)) as any;
-      }
-      
-      if (modelId) {
-        query = query.where(eq(schema.knowledgeDocuments.modelId, modelId as string)) as any;
-      }
+      // Interactive guides have their own global-admin-only lifecycle. Never
+      // expose source text through the modeler/tenant knowledge endpoint.
+      const filters = [inArray(schema.knowledgeDocuments.scope, ['company-wide', 'model-specific'])];
+      if (scope) filters.push(eq(schema.knowledgeDocuments.scope, scope as string));
+      if (modelId) filters.push(eq(schema.knowledgeDocuments.modelId, modelId as string));
+      const query = db.select().from(schema.knowledgeDocuments).where(and(...filters));
       
       const documents = await query.orderBy(desc(schema.knowledgeDocuments.uploadedAt));
       res.json(documents);
@@ -686,6 +683,9 @@ export function registerAdminRoutes(app: Express) {
       const doc = docResult[0];
       if (!doc) {
         return res.status(404).json({ error: "Document not found" });
+      }
+      if (doc.scope === "interactive") {
+        return res.status(403).json({ error: "Interactive guide versions are immutable. Use Automation Router grounding to activate another version." });
       }
       
       // Delete from database

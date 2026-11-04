@@ -19,6 +19,12 @@ Keep the route and explanation public, then invite users to "Get started buildin
 
 **How to apply:** preserve the request through sign-in, keep next-step generation separate from score suggestions, and scope the guide to this interactive rather than assessment or company-wide grounding.
 
+The requested dual-screen scope is a draggable presentation pop-out, not a synchronized laptop presenter console.
+
+**Why:** the user clarified that it "just need[s] to popout a screen that can be dragged onto second monitor."
+
+**How to apply:** keep the main Router open and control the presentation in its own window; do not expand this into cross-window remote controls without a new request.
+
 Keep stored routing output language-independent (canonical English) and localize explanations from the original inputs when displaying them. Never translate user-authored request text; only untouched built-in examples may be localized.
 
 **Why:** users can switch languages after saving, including for requests saved before localization existed. Changing language must not rewrite their saved work or restart a saved revisit period.

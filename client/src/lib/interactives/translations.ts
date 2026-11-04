@@ -16,6 +16,8 @@ const rows: Record<string, [string, string, string, string, string]> = {
   moveToAccount: ["Save to my account", "Guardar en mi cuenta", "Enregistrer dans mon compte", "In meinem Konto speichern", "حفظ في حسابي"],
   discardLocal: ["Discard", "Descartar", "Supprimer", "Verwerfen", "تجاهل"],
   present: ["Present", "Presentar", "Présenter", "Präsentieren", "عرض"],
+  presentPopout: ["Present in new window", "Presentar en otra ventana", "Présenter dans une nouvelle fenêtre", "In neuem Fenster präsentieren", "العرض في نافذة جديدة"],
+  popoutHint: ["Drag the presentation window to your projector, then choose Full screen. Keyboard controls work in the presentation window.", "Arrastra la ventana al proyector y elige Pantalla completa. Los controles del teclado funcionan en la ventana de presentación.", "Déplacez la fenêtre vers le projecteur, puis choisissez Plein écran. Les commandes clavier fonctionnent dans la fenêtre de présentation.", "Ziehen Sie das Präsentationsfenster auf den Projektor und wählen Sie Vollbild. Die Tastatursteuerung funktioniert im Präsentationsfenster.", "اسحب نافذة العرض إلى جهاز العرض ثم اختر ملء الشاشة. تعمل اختصارات لوحة المفاتيح داخل نافذة العرض."],
   exitPresentation: ["Exit presentation", "Salir de la presentación", "Quitter la présentation", "Präsentation beenden", "إنهاء العرض"],
   fullScreen: ["Full screen", "Pantalla completa", "Plein écran", "Vollbild", "ملء الشاشة"],
   "router.tabSingle": ["Route a request", "Clasificar una solicitud", "Orienter une demande", "Anfrage einordnen", "توجيه طلب"],
