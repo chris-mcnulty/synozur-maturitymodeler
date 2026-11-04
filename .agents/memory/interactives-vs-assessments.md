@@ -25,6 +25,12 @@ Use one shared Router grounding guide, not a new file for every end-user domain.
 
 **How to apply:** personalize starters from the user's request using the shared guide; do not make separate domain or client guardrail uploads a prerequisite for getting a starter.
 
+Unknown service addresses should remain user-fillable placeholders, not model-invented example URLs or a reason to require another grounding upload.
+
+**Why:** production starter generation was rejected by URL grounding even though the underlying route and request remained valid; a generic safety failure can obscure this distinction.
+
+**How to apply:** preserve link provenance checks, distinguish complete references from sentence/Markdown punctuation, and give the model specific validation correction instructions on retry rather than repeating an identical request.
+
 Module-specific grounding must not dominate the shared Knowledge Base or push its main articles below module controls.
 
 **Why:** the user objected to the Router's grounding form taking priority over the main Knowledge Base.
