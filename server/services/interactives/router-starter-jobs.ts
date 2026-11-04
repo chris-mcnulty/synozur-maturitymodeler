@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import { and, eq, gt, lte } from "drizzle-orm";
 import { db } from "../../db";
 import { interactiveStarterJobs as jobs, interactiveStarterPlans, interactiveItems, interactiveGrounding, users, type InteractiveItem } from "@shared/schema";
-import { activeRouterGuide, assertStarterAllowed, generateStarter, readStarter, starterInput, ROUTER_SLUG, StarterError } from "./router-starter-service";
+import { activeRouterGuide, assertStarterAllowed, generateStarter, readStarter, starterInput, ROUTER_SLUG, StarterError, recordStarterUsage } from "./router-starter-service";
+import type { StarterTiming } from "@shared/interactives/automation-router/latency";
 import { getItem } from "./items-service";
 import { getCatalogEntry } from "./catalog-service";
-import { storage } from "../../storage";
 
 type Job = typeof jobs.$inferSelect;
 // A lost worker becomes a visible failure, never an automatic second AI call.
@@ -46,18 +46,32 @@ export async function readStarterJob(item: InteractiveItem, locale: string) {
   const job = stored ? await expireJob(stored) : null;
   // A queued job was already authorized by POST; reconnect may dispatch it after a restart.
   if (job?.status === "queued") dispatchStarterJob(job);
-  return { ...await readStarter(item, locale), job: publicStarterJob(job) };
+  return { ...await readStarter(item, locale, { hash, guide }), job: publicStarterJob(job) };
 }
 
 /** authorizeUsage is the existing route/shared usage gate, not a quota implemented here.
  * Only the winning new/retry attempt invokes it; reconnect and duplicate POST do not. */
-export async function startStarterJob(item: InteractiveItem, locale: string, retry: boolean, authorizeUsage: () => void | Promise<void>) {
+export async function startStarterJob(
+  item: InteractiveItem, locale: string, retry: boolean, authorizeUsage: () => void | Promise<void>,
+  onCached?: (timing: StarterTiming, modelName: string) => void,
+) {
+  const startedAt = performance.now();
   await authorize(item.userId);
   const { hash } = assertStarterAllowed(item);
   const guide = await activeRouterGuide();
   if (!guide?.content) throw new StarterError(503, "No active Automation Router grounding guide. Ask an Orion administrator to upload and activate one.");
-  const existing = await readStarter(item, locale);
-  if (existing.plan && !existing.stale) return { ...existing, job: null };
+  const existing = await readStarter(item, locale, { hash, guide });
+  if (existing.plan && !existing.stale) {
+    const elapsed = Math.round((performance.now() - startedAt) * 100) / 100;
+    const timing: StarterTiming = {
+      version: 1, cache: "hit", outcome: "ready", totalMs: elapsed,
+      preparationMs: elapsed, foundryMs: 0, validationMs: 0, persistenceMs: 0,
+      retryWaitMs: 0, attempts: 0, providerAttempts: 0,
+    };
+    if (onCached) onCached(timing, "azure-foundry:not-called");
+    else recordStarterUsage(item.userId, "azure-foundry:not-called", timing);
+    return { ...existing, job: null };
+  }
   const job = await db.transaction(async (tx) => {
     const [created] = await tx.insert(jobs).values({
       userId: item.userId, itemId: item.id, inputHash: hash, locale, guideId: guide.id,
@@ -83,7 +97,7 @@ export async function startStarterJob(item: InteractiveItem, locale: string, ret
 
 function dispatchStarterJob(job: Job) {
   // The database claim, not this callback or an in-memory lock, ensures one worker.
-  setImmediate(() => { void runStarterJob(job).catch((error) => console.error("[router-starter-job] worker persistence failed", error)); });
+  setImmediate(() => { void runStarterJob(job).catch(() => console.error("[router-starter-job] worker persistence failed")); });
 }
 
 export async function runStarterJob(queued: Job) {
@@ -116,8 +130,6 @@ export async function runStarterJob(queued: Job) {
     });
     // Also completes a job that found an already saved matching plan.
     await db.update(jobs).set({ status: "succeeded", updatedAt: new Date() }).where(attemptWhere(job));
-    await storage.createAiUsageLog({ userId: job.userId, modelName: "azure-foundry",
-      operation: "automation_router_starter", estimatedCost: 1 }).catch((e) => console.error("[router-starter] usage logging failed", e?.message));
   } catch (error) {
     await db.update(jobs).set({
       status: "failed", error: error instanceof StarterError ? error.message : "Could not generate the starter. Retry from the saved request.",

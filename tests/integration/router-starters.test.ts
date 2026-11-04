@@ -3,11 +3,17 @@ import request from "supertest";
 import { eq } from "drizzle-orm";
 import { db } from "../../server/db";
 import { interactiveGrounding, interactiveStarterPlans, interactiveStarterJobs, interactiveItems, interactiveConfigurations } from "../../shared/schema";
-import { starterInput } from "../../server/services/interactives/router-starter-service";
+import { starterInput, generateStarter } from "../../server/services/interactives/router-starter-service";
 import { SeedHarness } from "./helpers/seed";
 import { buildTestApp } from "./helpers/app";
 
-const mocks = vi.hoisted(() => ({ call: vi.fn(), available: true }));
+const mocks = vi.hoisted(() => ({ call: vi.fn(), available: true, usage: vi.fn().mockResolvedValue({}) }));
+// Mocked Foundry timings must not enter operational history.
+vi.mock("../../server/storage", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../../server/storage")>();
+  vi.spyOn(original.storage, "createAiUsageLog").mockImplementation(mocks.usage);
+  return original;
+});
 vi.mock("../../server/services/ai-providers/registry", () => ({
   providerRegistry: {
     get: () => ({ isAvailable: () => mocks.available, call: mocks.call }),
@@ -82,6 +88,15 @@ afterAll(async () => {
 
 describe.sequential("Automation Router grounded starters", () => {
   it("requires authentication and global-admin-only guide access", async () => {
+    const latency = "/api/admin/interactives/automation-router/starter-latency";
+    expect((await request(await app()).get(latency)).status).toBe(401);
+    expect((await request(await app(owner)).get(latency)).status).toBe(401);
+    expect((await request(await app(tenantAdmin)).get(latency)).status).toBe(401);
+    const summary = await request(await app(admin)).get(latency);
+    expect(summary.status).toBe(200);
+    expect(summary.headers["cache-control"]).toBe("no-store");
+    expect(summary.body.windowDays).toBe(30);
+    expect(summary.body).not.toHaveProperty("recentLogs");
     expect((await request(await app()).get(guidePath)).status).toBe(401);
     expect((await request(await app(owner)).get(guidePath)).status).toBe(401);
     expect((await request(await app(tenantAdmin)).post(guidePath).send({})).status).toBe(401);
@@ -122,8 +137,58 @@ describe.sequential("Automation Router grounded starters", () => {
     const calls = mocks.call.mock.calls.length;
     expect((await request(server).post(path).send({ locale: "en" })).body.plan.id).toBe(generated.body.plan.id);
     expect(mocks.call.mock.calls.length).toBe(calls);
+    const usage = mocks.usage.mock.calls.map(([row]) => row);
+    const generatedTiming = usage.find((row) => row.starterTiming.cache === "miss");
+    expect(generatedTiming.starterTiming).toMatchObject({ outcome: "ready", attempts: 1 });
+    expect(generatedTiming.starterTiming.totalMs).toBeGreaterThan(0);
+    const cachedUsage = usage.at(-1);
+    expect(cachedUsage.starterTiming).toMatchObject({ cache: "hit", foundryMs: 0, attempts: 0, outcome: "ready" });
+    expect(cachedUsage.estimatedCost).toBe(0);
+    expect(Object.keys(cachedUsage.starterTiming).sort()).toEqual([
+      "version", "cache", "outcome", "totalMs", "postMs", "preparationMs", "foundryMs",
+      "validationMs", "persistenceMs", "retryWaitMs", "attempts", "providerAttempts",
+    ].sort());
     expect((await request(await app(other)).get(path)).status).toBe(404);
     expect((await request(await app(other)).post(path).send({})).status).toBe(404);
+  });
+  it("finishes background jobs and cached POSTs even while usage-log writes never resolve", async () => {
+    const fixtureOwner = await harness.createUser("user");
+    const server = await app(fixtureOwner);
+    const item = await request(server).post(itemsPath).send({ title: "Latency isolation", description: "Draft only", payload });
+    const path = `${itemsPath}/${item.body.id}/starter`;
+    mocks.call.mockResolvedValue(JSON.stringify(output()));
+    for (const expectedCache of ["miss", "hit"]) {
+      mocks.usage.mockImplementationOnce(() => new Promise(() => {}));
+      const startedAt = performance.now();
+      const response = await request(server).post(path).send({ locale: "en" }).timeout({ deadline: 1000 });
+      const observedPostMs = performance.now() - startedAt;
+      expect(response.status).toBe(expectedCache === "miss" ? 202 : 200);
+      if (expectedCache === "miss") {
+        const finished = await waitForJob(server, path);
+        expect(finished.body.job.status).toBe("succeeded");
+      }
+      const measured = mocks.usage.mock.calls.at(-1)?.[0].starterTiming;
+      expect(measured.cache).toBe(expectedCache);
+      if (expectedCache === "hit") {
+        expect(measured.postMs).toBeGreaterThanOrEqual(measured.totalMs);
+        expect(measured.postMs).toBeLessThanOrEqual(observedPostMs);
+      } else {
+        // A 202 is acceptance, not the background generation's duration.
+        expect(measured.postMs).toBeUndefined();
+      }
+      console.info("[router-starter-test] nonblocking POST observation", JSON.stringify({
+        cache: expectedCache, clientObservedMs: Math.round(observedPostMs * 100) / 100,
+        serviceMs: measured.totalMs, serverPostMs: measured.postMs, usageWritePending: true,
+      }));
+    }
+    mocks.call.mockResolvedValueOnce(JSON.stringify({ status: "blocked", reason: "Recheck governance." }));
+    mocks.usage.mockImplementationOnce(() => new Promise(() => {}));
+    const blocked = await request(server).post(path).send({ locale: "fr" }).timeout({ deadline: 1000 });
+    expect(blocked.status).toBe(202);
+    const failed = await waitForJob(server, path, "fr");
+    expect(failed.body.job.status).toBe("failed");
+    expect(failed.body.job.errorStatus).toBe(409);
+    expect(mocks.usage.mock.calls.at(-1)?.[0].starterTiming).toMatchObject({ outcome: "blocked", cache: "miss" });
   });
   it("marks plans stale for changed inputs or active guide; supports restoring prior guide", async () => {
     const server = await app(owner), a = await app(admin);
@@ -165,6 +230,52 @@ describe.sequential("Automation Router grounded starters", () => {
     mocks.available = false;
     expect((await generate(server, `${itemsPath}/${itemId}/starter`, { locale: "ar" })).status).toBe(503);
     mocks.available = true;
+  });
+  it("records validation retries and cached service observations without content", async () => {
+    const created = await request(await app(owner)).post(itemsPath).send({ title: "Timing retry fixture", payload });
+    const [item] = await db.select().from(interactiveItems).where(eq(interactiveItems.id, created.body.id));
+    mocks.call.mockReset().mockResolvedValueOnce(JSON.stringify(output("agent", "agent_brief")))
+      .mockImplementationOnce(async (_prompt, options) => {
+        options.onTransportTiming({ kind: "attempt", durationMs: 2, modelId: "test" });
+        options.onTransportTiming({ kind: "retry_wait", durationMs: 1, modelId: "test" });
+        options.onTransportTiming({ kind: "attempt", durationMs: 2, modelId: "test" });
+        return JSON.stringify(output());
+      });
+    await generateStarter(item, "en");
+    expect(mocks.call).toHaveBeenCalledTimes(2);
+    expect(mocks.usage.mock.calls.at(-1)?.[0].starterTiming).toMatchObject({
+      cache: "miss", outcome: "ready", attempts: 2, providerAttempts: 2, retryWaitMs: 1,
+    });
+    const cached = await generateStarter(item, "en");
+    expect(cached.plan).not.toBeNull();
+    expect(mocks.call).toHaveBeenCalledTimes(2);
+    const usage = mocks.usage.mock.calls.at(-1)?.[0];
+    expect(usage.starterTiming).toMatchObject({ cache: "hit", foundryMs: 0, attempts: 0, outcome: "ready" });
+    expect(usage.estimatedCost).toBe(0);
+    expect(Object.keys(usage.starterTiming).sort()).toEqual([
+      "version", "cache", "outcome", "totalMs", "preparationMs", "foundryMs",
+      "validationMs", "persistenceMs", "retryWaitMs", "attempts", "providerAttempts",
+    ].sort());
+    mocks.call.mockResolvedValue(JSON.stringify(output()));
+  });
+  it("does not regenerate after a fenced persistence failure or stale input", async () => {
+    const created = await request(await app(owner)).post(itemsPath).send({ title: "Persistence timing fixture", payload });
+    const [item] = await db.select().from(interactiveItems).where(eq(interactiveItems.id, created.body.id));
+    mocks.call.mockClear().mockResolvedValue(JSON.stringify(output()));
+    await expect(generateStarter(item, "en", {
+      inputHash: starterInput(item).hash, guideId: guide1, authorize: async () => {},
+      persist: async () => { throw new Error("DB unavailable"); },
+    })).rejects.toThrow("DB unavailable");
+    expect(mocks.call).toHaveBeenCalledTimes(1);
+    expect(mocks.usage.mock.calls.at(-1)?.[0].starterTiming).toMatchObject({ outcome: "failed", attempts: 1 });
+    mocks.call.mockClear().mockImplementationOnce(async () => {
+      await db.update(interactiveItems).set({ description: "Changed during generation" }).where(eq(interactiveItems.id, item.id));
+      return JSON.stringify(output());
+    });
+    await expect(generateStarter(item, "en")).rejects.toThrow("changed during generation");
+    expect(mocks.call).toHaveBeenCalledTimes(1);
+    expect(await db.select().from(interactiveStarterPlans).where(eq(interactiveStarterPlans.itemId, item.id))).toHaveLength(0);
+    mocks.call.mockResolvedValue(JSON.stringify(output()));
   });
   it("reconnects through a new client without another generation, with owner and locale isolation", async () => {
     const server = await app(owner);

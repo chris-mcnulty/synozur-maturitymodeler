@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { pgTable, text, varchar, integer, timestamp, json, boolean, unique, index, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import type { StarterTiming } from "./interactives/automation-router/latency";
 
 // Users table
 export const users = pgTable("users", {
@@ -618,6 +619,7 @@ export const aiUsageLog = pgTable("ai_usage_log", {
   promptTokens: integer("prompt_tokens"),
   completionTokens: integer("completion_tokens"),
   totalTokens: integer("total_tokens"),
+  starterTiming: json("starter_timing").$type<StarterTiming>(),
   estimatedCost: integer("estimated_cost"), // In cents
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => ({
@@ -667,7 +669,18 @@ export const insertContentEmbeddingSchema = createInsertSchema(contentEmbeddings
   indexedAt: true,
 });
 
-export const insertAiUsageLogSchema = createInsertSchema(aiUsageLog).omit({
+export const insertAiUsageLogSchema = createInsertSchema(aiUsageLog, {
+  starterTiming: z.object({
+    version: z.literal(1),
+    cache: z.enum(["hit", "miss", "unchecked"]),
+    outcome: z.enum(["ready", "blocked", "failed"]),
+    totalMs: z.number().nonnegative(), preparationMs: z.number().nonnegative(),
+    postMs: z.number().nonnegative().optional(),
+    foundryMs: z.number().nonnegative(), validationMs: z.number().nonnegative(),
+    persistenceMs: z.number().nonnegative(), retryWaitMs: z.number().nonnegative(),
+    attempts: z.number().int().nonnegative(), providerAttempts: z.number().int().nonnegative(),
+  }).strict().nullable().optional(),
+}).omit({
   id: true,
   createdAt: true,
 });

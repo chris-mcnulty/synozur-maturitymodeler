@@ -55,6 +55,12 @@ export class AzureFoundryProvider implements AIProvider {
     const url = `${this.baseUrl}/openai/deployments/${modelName}/chat/completions?api-version=${this.apiVersion}`;
 
     for (let attempt = 1; attempt <= this.maxRetries; attempt++) {
+      const startedAt = performance.now();
+      let attemptReported = false;
+      const reportAttempt = () => {
+        if (!attemptReported) options.onTransportTiming?.({ kind: "attempt", durationMs: performance.now() - startedAt, modelId: modelName });
+        attemptReported = true;
+      };
       try {
         const response = await fetch(url, {
           method: 'POST',
@@ -84,15 +90,19 @@ export class AzureFoundryProvider implements AIProvider {
         if (!text) {
           throw new Error('Empty response from Azure AI Foundry');
         }
+        reportAttempt();
         return text;
       } catch (error: any) {
+        reportAttempt();
         lastError = error;
         console.error(`[AzureFoundryProvider] attempt ${attempt} failed:`, {
           model: modelName,
-          message: error?.message,
+          ...(options.contentSafeLogging ? {} : { message: error?.message }),
         });
         if (attempt < this.maxRetries) {
+          const waitStartedAt = performance.now();
           await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempt) * 1000));
+          options.onTransportTiming?.({ kind: "retry_wait", durationMs: performance.now() - waitStartedAt, modelId: modelName });
         }
       }
     }

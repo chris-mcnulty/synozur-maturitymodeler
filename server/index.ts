@@ -55,11 +55,15 @@ const SLOW_REQUEST_MS = Number.parseInt(process.env.SLOW_REQUEST_MS || "500", 10
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
+  // Router guide/starter responses may contain private user or reference text.
+  // Retain method/status/duration, but never serialize these response bodies.
+  const privateRouterResponse = path.startsWith("/api/admin/interactives/automation-router/guides") ||
+    /^\/api\/interactives\/automation-router\/items\/[^/]+\/starter(?:\/|$)/.test(path);
   let capturedJsonResponse: Record<string, any> | undefined = undefined;
 
   const originalResJson = res.json;
   res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
+    if (!privateRouterResponse) capturedJsonResponse = bodyJson;
     return originalResJson.apply(res, [bodyJson, ...args]);
   };
 

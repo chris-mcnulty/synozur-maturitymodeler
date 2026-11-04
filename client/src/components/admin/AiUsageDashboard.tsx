@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
-import { Brain, DollarSign, Activity, TrendingUp, CheckCircle2, XCircle, Mic, Play, Loader2 } from "lucide-react";
+import { Brain, DollarSign, Activity, TrendingUp, CheckCircle2, XCircle, Mic, Play, Loader2, RefreshCw, Clock3 } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDistanceToNow } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
@@ -51,6 +51,180 @@ interface TtsConfig {
   azureConfigured: boolean;
   requiredProvider: 'azure';
   openAiFallbackSupported: false;
+}
+
+interface StarterLatencyGroup {
+  cache: 'hit' | 'miss' | 'unchecked';
+  outcome: 'ready' | 'blocked' | 'failed';
+  count: number;
+  meanMs: number;
+  p50Ms: number;
+  p95Ms: number;
+  preparationMs: number;
+  foundryMs: number;
+  validationMs: number;
+  persistenceMs: number;
+  retryWaitMs: number;
+  meanAttempts: number;
+  meanProviderAttempts: number;
+  postCount: number;
+  meanPostMs: number | null;
+  p95PostMs: number | null;
+}
+
+interface StarterLatencyData {
+  windowDays: number;
+  sampleLimit: number;
+  sampledRuns: number;
+  groups: StarterLatencyGroup[];
+  latestAt: string | null;
+}
+
+class StarterLatencyAccessDenied extends Error {}
+
+function StarterLatencySummary() {
+  const latencyQuery = useQuery<StarterLatencyData | null>({
+    queryKey: ['/api/admin/interactives/automation-router/starter-latency'],
+    queryFn: async () => {
+      const response = await fetch('/api/admin/interactives/automation-router/starter-latency', {
+        credentials: 'same-origin',
+      });
+      if (response.status === 401 || response.status === 403) throw new StarterLatencyAccessDenied();
+      if (!response.ok) throw new Error('Could not load starter latency data.');
+      return response.json();
+    },
+    retry: (failureCount, error) => !(error instanceof StarterLatencyAccessDenied) && failureCount < 2,
+    staleTime: 30_000,
+  });
+
+  if (latencyQuery.error instanceof StarterLatencyAccessDenied) return null;
+
+  const formatMs = (value: number) => `${Number(value).toLocaleString(undefined, { maximumFractionDigits: 1 })} ms`;
+  const cacheLabel = (cache: StarterLatencyGroup['cache']) => ({
+    hit: 'Cached',
+    miss: 'New',
+    unchecked: 'Cache unchecked',
+  }[cache]);
+  const outcomeVariant = (outcome: StarterLatencyGroup['outcome']) => (
+    outcome === 'ready' ? 'secondary' : outcome === 'blocked' ? 'outline' : 'destructive'
+  );
+
+  return (
+    <Card className="p-5 sm:p-6" data-testid="starter-latency-summary">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <div className="mb-1 flex items-center gap-2">
+            <Clock3 className="h-5 w-5 text-primary" />
+            <h3 className="text-lg font-semibold">Automation Router · Starter latency</h3>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Observed service timings over the last {latencyQuery.data?.windowDays ?? 30} days. Timings are milliseconds.
+          </p>
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => latencyQuery.refetch()}
+          disabled={latencyQuery.isFetching}
+          aria-label="Refresh starter latency"
+          data-testid="button-refresh-starter-latency"
+        >
+          <RefreshCw className={`mr-1.5 h-4 w-4 ${latencyQuery.isFetching ? 'animate-spin' : ''}`} />
+          {latencyQuery.isFetching ? 'Refreshing…' : 'Refresh'}
+        </Button>
+      </div>
+
+      {latencyQuery.isLoading ? (
+        <div className="mt-5 space-y-3" aria-label="Loading starter latency summary">
+          <div className="h-5 w-48 animate-pulse rounded bg-muted" />
+          <div className="h-24 animate-pulse rounded-md bg-muted/70" />
+          <div className="h-4 w-3/4 animate-pulse rounded bg-muted/60" />
+        </div>
+      ) : latencyQuery.isError ? (
+        <div className="mt-5 rounded-md border border-destructive/30 bg-destructive/5 p-4">
+          <p className="text-sm font-medium">Starter latency could not be loaded.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Try again to fetch the latest observed runs.</p>
+          <Button className="mt-3" size="sm" variant="outline" onClick={() => latencyQuery.refetch()}>
+            Try again
+          </Button>
+        </div>
+      ) : !latencyQuery.data || latencyQuery.data.sampledRuns === 0 || latencyQuery.data.groups.length === 0 ? (
+        <div className="mt-5 rounded-md border border-dashed p-5 text-sm text-muted-foreground">
+          No starter runs were sampled in this window.
+        </div>
+      ) : (
+        <>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+            <span><strong className="font-semibold text-foreground">{latencyQuery.data.sampledRuns.toLocaleString()}</strong> sampled runs</span>
+            <span>Sample limit: {latencyQuery.data.sampleLimit.toLocaleString()}</span>
+            <span>
+              Latest run:{' '}
+              {latencyQuery.data.latestAt
+                ? new Date(latencyQuery.data.latestAt).toLocaleString()
+                : 'Not available'}
+            </span>
+          </div>
+
+          <div className="mt-4 overflow-x-auto rounded-md border">
+            <Table className="min-w-[1180px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Cache</TableHead>
+                  <TableHead>Outcome</TableHead>
+                  <TableHead className="text-right">Runs</TableHead>
+                  <TableHead className="text-right">Mean total</TableHead>
+                  <TableHead className="text-right">p50 / p95 total</TableHead>
+                  <TableHead className="text-right">Cached POST mean / p95</TableHead>
+                  <TableHead className="text-right">Preparation</TableHead>
+                  <TableHead className="text-right">Foundry</TableHead>
+                  <TableHead className="text-right">Validation</TableHead>
+                  <TableHead className="text-right">Persistence</TableHead>
+                  <TableHead className="text-right">Retry wait</TableHead>
+                  <TableHead className="text-right">Mean attempts</TableHead>
+                  <TableHead className="text-right">Mean HTTP attempts</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {latencyQuery.data.groups.map((group) => (
+                  <TableRow key={`${group.cache}-${group.outcome}`}>
+                    <TableCell className="font-medium">{cacheLabel(group.cache)}</TableCell>
+                    <TableCell>
+                      <Badge variant={outcomeVariant(group.outcome)} className="capitalize">
+                        {group.outcome}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{group.count.toLocaleString()}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatMs(group.meanMs)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatMs(group.p50Ms)} / {formatMs(group.p95Ms)}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {group.meanPostMs === null ? (group.cache === 'miss' ? 'Background job' : 'Not measured') : `${formatMs(group.meanPostMs)} / ${formatMs(group.p95PostMs!)}`}
+                      <span className="block text-xs text-muted-foreground">{group.postCount} HTTP samples</span>
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{formatMs(group.preparationMs)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatMs(group.foundryMs)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatMs(group.validationMs)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatMs(group.persistenceMs)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatMs(group.retryWaitMs)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{group.meanAttempts.toFixed(2)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{group.meanProviderAttempts.toFixed(2)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+            Phase timings are arithmetic means; p50 and p95 are total-latency percentiles. Foundry time includes HTTP retries and backoff.
+            Mean attempts counts model-output generation attempts; mean HTTP attempts counts Foundry requests.
+            Total is service latency and excludes usage-log write and network time.
+            Cached POST timing includes owned-item lookup and response completion after authentication, excluding client network delivery.
+            New plans run as resumable background jobs; their service timing measures generation, not the initial 202 acceptance response.
+            Usage logging starts only after the response finishes and does not delay it.
+          </p>
+        </>
+      )}
+    </Card>
+  );
 }
 
 export function AiUsageDashboard() {
@@ -178,6 +352,7 @@ export function AiUsageDashboard() {
 
   return (
     <div className="space-y-6">
+      <StarterLatencySummary />
       {/* AI Provider Configuration */}
       <Card className="p-6">
         <div className="flex items-center gap-2 mb-1">

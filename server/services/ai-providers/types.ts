@@ -9,6 +9,10 @@ export interface AICallOptions {
   temperature?: number;
   enforceShortResponse?: boolean;
   modelOverride?: string;
+  /** Content-free transport timing; callers must not throw from this observer. */
+  onTransportTiming?: (event: { kind: "attempt" | "retry_wait"; durationMs: number; modelId: string }) => void;
+  /** Suppress provider error bodies that may contain submitted content. */
+  contentSafeLogging?: boolean;
 }
 
 export interface AIProvider {

@@ -20,3 +20,4 @@
 - [LibreOffice HTML to Word conversion](libreoffice-html-word.md) — force the Writer HTML import filter for DOCX export; border styling on container elements can expand every paragraph.
 - [Report regression QA](report-regression-qa.md) — use regular-owner permissions and stale caches; distinguish browser/video prerequisites and synthetic PDF page markers.
 - [Interactives vs assessments](interactives-vs-assessments.md) — decision tools live in a separate shell; never feed assessment results; server recomputes; public use, sign-in to save.
+- [Starter latency observations](starter-latency-observations.md) — keep mocked-provider timing out of real admin history; distinguish local optimizations from provider latency variation.

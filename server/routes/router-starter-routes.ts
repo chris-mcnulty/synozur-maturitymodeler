@@ -1,12 +1,14 @@
 import type { Express, Request, Response } from "express";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../db";
 import { ensureAuthenticated, ensureGlobalAdmin } from "../auth";
-import { knowledgeDocuments, interactiveGrounding } from "@shared/schema";
+import { knowledgeDocuments, interactiveGrounding, aiUsageLog } from "@shared/schema";
+import { summarizeStarterTimings } from "@shared/interactives/automation-router/latency";
+import type { StarterTiming } from "@shared/interactives/automation-router/latency";
 import { starterLocale, guideWarnings } from "@shared/interactives/automation-router/starter";
 import { getItem } from "../services/interactives/items-service";
-import { ROUTER_SLUG, StarterError } from "../services/interactives/router-starter-service";
+import { ROUTER_SLUG, StarterError, recordStarterUsage } from "../services/interactives/router-starter-service";
 import { readStarterJob, startStarterJob } from "../services/interactives/router-starter-jobs";
 
 const guideInput = z.object({
@@ -19,12 +21,23 @@ function user(req: Request) { return (req.user as any).id as string; }
 function failure(res: Response, error: unknown) {
   if (error instanceof StarterError) return res.status(error.status).json({ error: error.message });
   if (error instanceof z.ZodError) return res.status(400).json({ error: "Invalid data", details: error.issues.slice(0, 5) });
-  console.error("[router-starter] request failed", error);
+  console.error("[router-starter] request failed");
   return res.status(500).json({ error: "Could not complete this action. Please try again." });
 }
 const belongsToRouter = and(eq(knowledgeDocuments.scope, "interactive"), eq(knowledgeDocuments.interactiveSlug, ROUTER_SLUG));
 
 export function registerRouterStarterRoutes(app: Express) {
+  app.get("/api/admin/interactives/automation-router/starter-latency", ensureGlobalAdmin, async (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const rows = await db.select({ timing: aiUsageLog.starterTiming, createdAt: aiUsageLog.createdAt })
+        .from(aiUsageLog).where(and(
+          eq(aiUsageLog.operation, "automation_router_starter"), isNotNull(aiUsageLog.starterTiming),
+          gte(aiUsageLog.createdAt, new Date(Date.now() - 30 * 86400000)),
+        )).orderBy(desc(aiUsageLog.createdAt)).limit(1000);
+      res.json(summarizeStarterTimings(rows.filter((r): r is typeof r & { timing: NonNullable<typeof r.timing> } => r.timing?.version === 1)));
+    } catch (e) { failure(res, e); }
+  });
   const admin = "/api/admin/interactives/automation-router/guides";
   app.get(admin, ensureGlobalAdmin, async (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
@@ -81,18 +94,31 @@ export function registerRouterStarterRoutes(app: Express) {
     } catch (e) { failure(res, e); }
   });
   app.post(base, ensureAuthenticated, async (req, res) => {
+    const postStartedAt = performance.now();
     res.setHeader("Cache-Control", "no-store");
     const id = user(req);
+    let measured: { timing: StarterTiming; modelName: string } | undefined;
+    res.once("finish", () => {
+      const postMs = Math.round((performance.now() - postStartedAt) * 100) / 100;
+      if (!measured) {
+        // 202 measures job acceptance, NOT completion of background generation.
+        console.info("[router-starter] job POST timing", JSON.stringify({ postMs, status: res.statusCode }));
+        return;
+      }
+      measured.timing.postMs = postMs;
+      console.info("[router-starter] POST timing", JSON.stringify(measured.timing));
+      recordStarterUsage(id, measured.modelName, measured.timing);
+    });
     try {
       const { locale, retry } = z.object({ locale: starterLocale.default("en"), retry: z.boolean().default(false) }).strict().parse(req.body);
       const item = await getItem(id, ROUTER_SLUG, req.params.id);
       if (!item) throw new StarterError(404, "Request not found.");
       const result = await startStarterJob(item, locale, retry, () => {
-        // Keep this single authorization gate replaceable by shared usage-limit work.
+        // Only the winning new/retry job consumes the hourly allowance.
         const recent = (limiter.get(id) ?? []).filter((at) => Date.now() - at < 3600000);
         if (recent.length >= 15) throw new StarterError(429, "You've reached the hourly starter limit. Try again later.");
         limiter.set(id, [...recent, Date.now()]);
-      });
+      }, (timing, modelName) => { measured = { timing, modelName }; });
       res.status(result.job?.status === "queued" || result.job?.status === "running" ? 202 : 200).json(result);
     } catch (e) { failure(res, e); }
   });
