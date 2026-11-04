@@ -37,6 +37,12 @@ Module-specific grounding must not dominate the shared Knowledge Base or push it
 
 **How to apply:** keep module grounding within its own administration, collapsed until requested; preserve the shared Knowledge Base for its main documents.
 
+Starter job idempotency and shared AI usage authorization are separate responsibilities. Reconnecting must not spend another usage authorization; interrupted generation requires an explicit retry.
+
+**Why:** usage limits are being developed separately across Router AI operations. Adding quotas or provider leases to job recovery would create competing limits and could charge refreshes as new generations.
+
+**How to apply:** integrate shared usage authorization only at the winning new/retry job attempt. Keep reconnect/status reads and duplicate submissions outside that gate.
+
 Build starters belong in a wide, closeable and reopenable modal, not as a long document in the result sidebar.
 
 **Why:** the user found the generated output too narrow and oddly formatted, and wanted a roughly 30-second expectation plus clickable links.

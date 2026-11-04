@@ -44,13 +44,21 @@ export function assertStarterAllowed(item: InteractiveItem) {
 
 export async function readStarter(item: InteractiveItem, locale: string) {
   const guide = await activeRouterGuide();
-  const [plan] = await db.select().from(interactiveStarterPlans).where(and(
+  const hash = starterInput(item).hash;
+  const scope = and(
     eq(interactiveStarterPlans.itemId, item.id), eq(interactiveStarterPlans.userId, item.userId),
     eq(interactiveStarterPlans.locale, locale),
-  )).orderBy(desc(interactiveStarterPlans.createdAt)).limit(1);
+  );
+  // Reverting a request/guide must reuse its original plan, not get stuck behind
+  // a newer stale plan and an already-succeeded idempotent job.
+  const [matching] = guide ? await db.select().from(interactiveStarterPlans).where(and(scope,
+    eq(interactiveStarterPlans.inputHash, hash), eq(interactiveStarterPlans.guideId, guide.id),
+  )).orderBy(desc(interactiveStarterPlans.createdAt)).limit(1) : [];
+  const plan = matching ?? (await db.select().from(interactiveStarterPlans).where(scope)
+    .orderBy(desc(interactiveStarterPlans.createdAt)).limit(1))[0];
   let blocked = false;
   try { assertStarterAllowed(item); } catch { blocked = true; }
-  return { plan: plan ?? null, stale: !!plan && (blocked || plan.inputHash !== starterInput(item).hash || plan.guideId !== guide?.id),
+  return { plan: plan ?? null, stale: !!plan && (blocked || plan.inputHash !== hash || plan.guideId !== guide?.id),
     guideAvailable: !!guide };
 }
 
@@ -59,10 +67,17 @@ const envelope = z.discriminatedUnion("status", [
   z.object({ status: z.literal("ready"), output: starterOutputSchema }).strict(),
 ]);
 
-export async function generateStarter(item: InteractiveItem, locale: string) {
+export async function generateStarter(item: InteractiveItem, locale: string, execution?: {
+  inputHash: string;
+  guideId: string;
+  persist: (values: typeof interactiveStarterPlans.$inferInsert) => Promise<typeof interactiveStarterPlans.$inferSelect>;
+  authorize: () => Promise<void>;
+}) {
   const { payload, hash } = assertStarterAllowed(item);
   const guide = await activeRouterGuide();
   if (!guide?.content) throw new StarterError(503, "No active Automation Router grounding guide. Ask an Orion administrator to upload and activate one.");
+  if (execution && (hash !== execution.inputHash || guide.id !== execution.guideId))
+    throw new StarterError(409, "The request or guide changed. Review it and try again.");
   const existing = await readStarter(item, locale);
   if (existing.plan && !existing.stale) return existing;
 
@@ -122,12 +137,16 @@ Do not repeat the guide's sample output as an instruction. Fill known facts and 
       const { getItem } = await import("./items-service");
       const currentItem = await getItem(item.userId, ROUTER_SLUG, item.id);
       const currentGuide = await activeRouterGuide();
+      await execution?.authorize();
       if (!currentItem || starterInput(currentItem).hash !== hash || currentGuide?.id !== guide.id)
         throw new StarterError(409, "The request or guide changed during generation. Review it and try again.");
-      const [plan] = await db.insert(interactiveStarterPlans).values({
+      assertStarterAllowed(currentItem);
+      const values = {
         itemId: item.id, userId: item.userId, guideId: guide.id,
         guideVersion: guide.versionLabel!, inputHash: hash, locale, content: output,
-      }).returning();
+      };
+      const plan = execution ? await execution.persist(values)
+        : (await db.insert(interactiveStarterPlans).values(values).returning())[0];
       return { plan, stale: false, guideAvailable: true };
     } catch (error) {
       if (error instanceof StarterError) throw error;

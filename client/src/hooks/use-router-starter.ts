@@ -9,7 +9,14 @@ export type Envelope = {
   plan: { id: string; content: StarterOutput; guideVersion: string; createdAt: string; locale: string } | null;
   stale: boolean;
   guideAvailable: boolean;
+  job?: { id: string; status: "queued" | "running" | "succeeded" | "failed"; error: string | null; errorStatus: number | null } | null;
 };
+
+export const starterJobPending = (data?: Envelope) => data?.job?.status === "queued" || data?.job?.status === "running";
+
+export async function fetchStarterStatus(itemId: string, locale: string): Promise<Envelope> {
+  return apiRequest(`/api/interactives/automation-router/items/${encodeURIComponent(itemId)}/starter?locale=${encodeURIComponent(locale)}`, "GET");
+}
 
 export const starterStatusKey = (itemId: string | null, locale: string) =>
   ["/api/interactives/automation-router/items", itemId, "starter", locale] as const;
@@ -25,7 +32,7 @@ export function transferStarterDialog(queryClient: QueryClient, fromId: string |
   queryClient.setQueryData(starterDialogKey(fromId, locale), false);
 }
 
-export function requestRouterStarter(queryClient: QueryClient, itemId: string, locale: string, onSaved?: () => void) {
+export function requestRouterStarter(queryClient: QueryClient, itemId: string, locale: string, onSaved?: () => void, retry = false) {
   return queryClient.fetchQuery({
     queryKey: starterGenerationKey(itemId, locale),
     // Do not consume an AbortSignal: closing the dialog/editor must not cancel
@@ -33,11 +40,11 @@ export function requestRouterStarter(queryClient: QueryClient, itemId: string, l
     queryFn: async () => {
       const result: Envelope = await apiRequest(
         `/api/interactives/automation-router/items/${encodeURIComponent(itemId)}/starter`,
-        "POST", { locale },
+        "POST", { locale, retry },
       );
       await queryClient.cancelQueries({ queryKey: starterStatusKey(itemId, locale), exact: true });
       queryClient.setQueryData(starterStatusKey(itemId, locale), result);
-      if (result.plan) onSaved?.();
+      if (result.plan && !result.stale && !starterJobPending(result)) onSaved?.();
       return result;
     },
     staleTime: 0,
@@ -60,12 +67,15 @@ export function useRouterStarter({ itemId, locale, signedIn, onPrepare, savedMes
   const [prepareError, setPrepareError] = useState("");
   const status = useQuery<Envelope>({
     queryKey: starterStatusKey(itemId, locale),
-    queryFn: async () => {
-      const response = await fetch(`/api/interactives/automation-router/items/${encodeURIComponent(itemId!)}/starter?locale=${locale}`, { credentials: "include" });
-      if (!response.ok) throw new Error("Starter status unavailable.");
-      return response.json();
-    },
+    queryFn: () => fetchStarterStatus(itemId!, locale),
     enabled: !!itemId && signedIn,
+    // Reconnect is always a read: never replay a generation POST on refresh.
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    refetchInterval: (query) => starterJobPending(query.state.data) ? 2000 : false,
+    refetchIntervalInBackground: true,
   });
   // This observer never starts a POST. It tracks a shared in-flight operation,
   // even after the editor remounts when a new request receives its saved ID.
@@ -83,7 +93,7 @@ export function useRouterStarter({ itemId, locale, signedIn, onPrepare, savedMes
   });
 
   const generate = async () => {
-    if (preparing.current || generation.fetchStatus === "fetching") return;
+    if (preparing.current || generation.fetchStatus === "fetching" || starterJobPending(status.data)) return;
     preparing.current = true;
     setIsPreparing(true);
     setPrepareError("");
@@ -95,7 +105,7 @@ export function useRouterStarter({ itemId, locale, signedIn, onPrepare, savedMes
       // Saving a new request remounts its editor. Transfer the user's current
       // open/closed choice to that saved ID rather than unexpectedly closing it.
       transferStarterDialog(queryClient, itemId, id, locale);
-      await requestRouterStarter(queryClient, id, locale, () => toast({ title: savedMessage }));
+      await requestRouterStarter(queryClient, id, locale, () => toast({ title: savedMessage }), status.data?.job?.status === "failed");
     } catch (error) {
       setPrepareError(apiErrorMessage(error, "Could not create a starter. Try again."));
     } finally {
@@ -113,7 +123,7 @@ export function useRouterStarter({ itemId, locale, signedIn, onPrepare, savedMes
     generate,
     dialogOpen: dialog.data,
     setDialogOpen: (open: boolean) => { queryClient.setQueryData(starterDialogKey(itemId, locale), open); },
-    isPending: isPreparing || generation.fetchStatus === "fetching",
-    error: prepareError || (generation.isError ? apiErrorMessage(generation.error, "Could not create a starter. Try again.") : ""),
+    isPending: isPreparing || generation.fetchStatus === "fetching" || starterJobPending(status.data),
+    error: prepareError || status.data?.job?.error || (generation.isError ? apiErrorMessage(generation.error, "Could not create a starter. Try again.") : ""),
   };
 }

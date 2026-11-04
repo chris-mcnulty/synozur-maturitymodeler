@@ -67,8 +67,7 @@ export default function AutomationRouter() {
         sessionStorage.removeItem("orion:automation-router:pending-starter");
         sessionStorage.removeItem("orion:automation-router:pending-starter:claim");
         if (pending.localId) store.removeLocalItem(pending.localId);
-        setSelectedId(created.id);
-        setTab("single");
+        openItem(created.id);
         toast({ title: "Request saved to your account", description: "Your build starter is ready to generate when you choose." });
       })
       .catch((err) => {
@@ -86,6 +85,11 @@ export default function AutomationRouter() {
   const openItem = (id: string | null) => {
     setSelectedId(id);
     setTab("single");
+    // Keep the saved request addressable after refresh/browser closure.
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("item", id);
+    else url.searchParams.delete("item");
+    window.history.replaceState(window.history.state, "", url);
     window.scrollTo({ top: 0 });
   };
 

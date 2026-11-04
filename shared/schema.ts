@@ -721,6 +721,25 @@ export const interactiveStarterPlans = pgTable("interactive_starter_plans", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => [index("interactive_starter_item_idx").on(table.userId, table.itemId)]);
 
+// Private execution state, separate from usage quotas/leases.
+export const interactiveStarterJobs = pgTable("interactive_starter_jobs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  itemId: varchar("item_id").notNull().references(() => interactiveItems.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  inputHash: text("input_hash").notNull(),
+  locale: text("locale").notNull(),
+  guideId: varchar("guide_id").notNull().references(() => knowledgeDocuments.id, { onDelete: "restrict" }),
+  status: text("status").notNull().default("queued"),
+  attempt: varchar("attempt").notNull(),
+  error: text("error"),
+  errorStatus: integer("error_status"),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => [
+  unique("interactive_starter_job_identity").on(table.userId, table.itemId, table.inputHash, table.locale, table.guideId),
+]);
+
 // Assessment tags table for categorizing and grouping assessments
 export const assessmentTags = pgTable("assessment_tags", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

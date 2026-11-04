@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
-import { requestRouterStarter, starterGenerationKey, starterStatusKey, starterDialogKey, transferStarterDialog, type Envelope } from "../../client/src/hooks/use-router-starter";
+import { fetchStarterStatus, starterJobPending, requestRouterStarter, starterGenerationKey, starterStatusKey, starterDialogKey, transferStarterDialog, type Envelope } from "../../client/src/hooks/use-router-starter";
 
 const mocks = vi.hoisted(() => ({ apiRequest: vi.fn() }));
 vi.mock("../../client/src/lib/queryClient", () => ({ apiRequest: mocks.apiRequest }));
@@ -76,5 +76,33 @@ describe("Starter generation independent of the modal", () => {
     mocks.apiRequest.mockResolvedValue(result);
     await requestRouterStarter(queryClient, "item", "en");
     expect(mocks.apiRequest).toHaveBeenCalledTimes(2);
+  });
+  it("resumes pending and completed server state with a fresh query client using GET only", async () => {
+    const pending: Envelope = { plan: null, stale: false, guideAvailable: true,
+      job: { id: "durable", status: "running", error: null, errorStatus: null } };
+    mocks.apiRequest.mockResolvedValueOnce(pending).mockResolvedValueOnce({
+      ...result, job: { ...pending.job, status: "succeeded" },
+    });
+    const firstClient = client();
+    const read = (queryClient: QueryClient) => queryClient.fetchQuery({
+      queryKey: starterStatusKey("saved", "en"), queryFn: () => fetchStarterStatus("saved", "en"),
+    });
+    expect(starterJobPending(await read(firstClient))).toBe(true);
+    firstClient.clear(); // A full-page refresh discards all browser query state.
+    const refreshed = await read(client());
+    expect(starterJobPending(refreshed)).toBe(false);
+    expect(refreshed.plan?.id).toBe("plan");
+    expect(mocks.apiRequest.mock.calls.map((call) => call[1])).toEqual(["GET", "GET"]);
+  });
+  it("restores a failed job on reconnect and sends retry only on an explicit generation", async () => {
+    const failed: Envelope = { plan: null, stale: false, guideAvailable: true,
+      job: { id: "failed", status: "failed", error: "Foundry unavailable. Try again.", errorStatus: 503 } };
+    mocks.apiRequest.mockResolvedValueOnce(failed).mockResolvedValueOnce(result);
+    const refreshed = await fetchStarterStatus("saved", "de");
+    expect(starterJobPending(refreshed)).toBe(false);
+    expect(refreshed.job?.error).toContain("Foundry unavailable");
+    expect(mocks.apiRequest).toHaveBeenCalledTimes(1);
+    await requestRouterStarter(client(), "saved", "de", undefined, true);
+    expect(mocks.apiRequest.mock.calls[1][2]).toEqual({ locale: "de", retry: true });
   });
 });

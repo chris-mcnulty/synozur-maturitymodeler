@@ -6,8 +6,8 @@ import { ensureAuthenticated, ensureGlobalAdmin } from "../auth";
 import { knowledgeDocuments, interactiveGrounding } from "@shared/schema";
 import { starterLocale, guideWarnings } from "@shared/interactives/automation-router/starter";
 import { getItem } from "../services/interactives/items-service";
-import { ROUTER_SLUG, StarterError, readStarter, generateStarter } from "../services/interactives/router-starter-service";
-import { storage } from "../storage";
+import { ROUTER_SLUG, StarterError } from "../services/interactives/router-starter-service";
+import { readStarterJob, startStarterJob } from "../services/interactives/router-starter-jobs";
 
 const guideInput = z.object({
   name: z.string().trim().min(1).max(160),
@@ -15,7 +15,6 @@ const guideInput = z.object({
   content: z.string().trim().min(100).max(120 * 1024),
 }).strict();
 const limiter = new Map<string, number[]>();
-const inflight = new Set<string>();
 function user(req: Request) { return (req.user as any).id as string; }
 function failure(res: Response, error: unknown) {
   if (error instanceof StarterError) return res.status(error.status).json({ error: error.message });
@@ -78,28 +77,23 @@ export function registerRouterStarterRoutes(app: Express) {
       const locale = starterLocale.parse(req.query.locale ?? "en");
       const item = await getItem(user(req), ROUTER_SLUG, req.params.id);
       if (!item) throw new StarterError(404, "Request not found.");
-      res.json(await readStarter(item, locale));
+      res.json(await readStarterJob(item, locale));
     } catch (e) { failure(res, e); }
   });
   app.post(base, ensureAuthenticated, async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     const id = user(req);
-    const key = `${id}:${req.params.id}`;
-    let acquired = false;
     try {
-      const { locale } = z.object({ locale: starterLocale.default("en") }).strict().parse(req.body);
+      const { locale, retry } = z.object({ locale: starterLocale.default("en"), retry: z.boolean().default(false) }).strict().parse(req.body);
       const item = await getItem(id, ROUTER_SLUG, req.params.id);
       if (!item) throw new StarterError(404, "Request not found.");
-      if (inflight.has(key)) throw new StarterError(409, "A starter is already being generated for this request.");
-      const recent = (limiter.get(id) ?? []).filter((at) => Date.now() - at < 3600000);
-      if (recent.length >= 15) throw new StarterError(429, "You've reached the hourly starter limit. Try again later.");
-      limiter.set(id, [...recent, Date.now()]);
-      inflight.add(key); acquired = true;
-      const result = await generateStarter(item, locale);
-      storage.createAiUsageLog({ userId: id, modelName: "azure-foundry", operation: "automation_router_starter", estimatedCost: 1 })
-        .catch((e) => console.error("[router-starter] usage logging failed", e?.message));
-      res.json(result);
+      const result = await startStarterJob(item, locale, retry, () => {
+        // Keep this single authorization gate replaceable by shared usage-limit work.
+        const recent = (limiter.get(id) ?? []).filter((at) => Date.now() - at < 3600000);
+        if (recent.length >= 15) throw new StarterError(429, "You've reached the hourly starter limit. Try again later.");
+        limiter.set(id, [...recent, Date.now()]);
+      });
+      res.status(result.job?.status === "queued" || result.job?.status === "running" ? 202 : 200).json(result);
     } catch (e) { failure(res, e); }
-    finally { if (acquired) inflight.delete(key); }
   });
 }
