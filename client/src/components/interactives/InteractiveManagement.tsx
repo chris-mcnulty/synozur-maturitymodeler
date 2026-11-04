@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -17,8 +17,12 @@ type Tenant = { id: string; name: string };
 type AdminResponse = { interactives: CatalogEntry[]; tenants: Tenant[] };
 const catalogKey = ["/api/interactives/catalog"];
 const adminKey = ["/api/admin/interactives"];
+const RouterGroundingManagement = lazy(() =>
+  import("./RouterGroundingManagement").then((module) => ({ default: module.RouterGroundingManagement })),
+);
 
 function InteractiveForm({ entry, tenants }: { entry: CatalogEntry; tenants: Tenant[] }) {
+  const [groundingOpen, setGroundingOpen] = useState(false);
   const [form, setForm] = useState<InteractiveSettings>({
     status: entry.status,
     audience: entry.audience,
@@ -126,6 +130,33 @@ function InteractiveForm({ entry, tenants }: { entry: CatalogEntry; tenants: Ten
         </div>
         {notice && <p role={mutation.isError ? "alert" : "status"} className={`text-sm md:col-span-2 ${mutation.isError ? "text-destructive" : "text-muted-foreground"}`}>{notice}</p>}
       </CardContent>
+      {entry.slug === "automation-router" && (
+        <section className="border-t">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+            <div>
+              <h3 className="text-sm font-semibold">Automation Router grounding</h3>
+              <p className="text-sm text-muted-foreground">Manage this tool’s shared guide, versions and activation.</p>
+            </div>
+            <Button
+              variant="outline"
+              aria-expanded={groundingOpen}
+              aria-controls={`grounding-${entry.slug}`}
+              onClick={() => setGroundingOpen((open) => !open)}
+              data-testid="button-manage-router-grounding"
+            >
+              <BookOpen className="me-2 h-4 w-4" aria-hidden="true" />
+              {groundingOpen ? "Hide grounding" : "Manage grounding"}
+            </Button>
+          </div>
+          {groundingOpen && (
+            <div id={`grounding-${entry.slug}`} className="border-t p-5" data-testid="router-grounding-panel">
+              <Suspense fallback={<Skeleton className="h-24 w-full" aria-label="Loading grounding management" />}>
+                <RouterGroundingManagement />
+              </Suspense>
+            </div>
+          )}
+        </section>
+      )}
     </Card>
   );
 }
@@ -150,7 +181,7 @@ export default function InteractiveManagement() {
           <h2 className="mt-2 text-3xl font-semibold">Interactives</h2>
           <p className="mt-2 max-w-2xl text-muted-foreground">Control what teams can discover, who can use each tool, and how the catalog explains it.</p>
         </div>
-        <Button variant="outline" asChild><a href="#knowledge"><BookOpen className="me-2 h-4 w-4" />Knowledge Base</a></Button>
+        <Button variant="outline" asChild><a href="#knowledge"><BookOpen className="me-2 h-4 w-4" />Assessment Knowledge Base</a></Button>
       </header>
       <aside className="flex gap-3 rounded-lg border border-primary/20 bg-primary/5 p-4 text-sm">
         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />

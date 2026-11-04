@@ -25,6 +25,12 @@ Use one shared Router grounding guide, not a new file for every end-user domain.
 
 **How to apply:** personalize starters from the user's request using the shared guide; do not make separate domain or client guardrail uploads a prerequisite for getting a starter.
 
+Module-specific grounding must not dominate the shared Knowledge Base or push its main articles below module controls.
+
+**Why:** the user objected to the Router's grounding form taking priority over the main Knowledge Base.
+
+**How to apply:** keep module grounding within its own administration, collapsed until requested; preserve the shared Knowledge Base for its main documents.
+
 The requested dual-screen scope is a draggable presentation pop-out, not a synchronized laptop presenter console.
 
 **Why:** the user clarified that it "just need[s] to popout a screen that can be dragged onto second monitor."
