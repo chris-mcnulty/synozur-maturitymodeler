@@ -19,6 +19,12 @@ Keep the route and explanation public, then invite users to "Get started buildin
 
 **How to apply:** preserve the request through sign-in, keep next-step generation separate from score suggestions, and scope the guide to this interactive rather than assessment or company-wide grounding.
 
+Use one shared Router grounding guide, not a new file for every end-user domain.
+
+**Why:** the user explicitly rejected a file-per-domain approach.
+
+**How to apply:** personalize starters from the user's request using the shared guide; do not make separate domain or client guardrail uploads a prerequisite for getting a starter.
+
 The requested dual-screen scope is a draggable presentation pop-out, not a synchronized laptop presenter console.
 
 **Why:** the user clarified that it "just need[s] to popout a screen that can be dragged onto second monitor."
