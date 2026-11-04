@@ -9,7 +9,7 @@ Interactives are a separate module from assessments: they score pieces of work, 
 **How to apply:**
 - A new interactive = shared registry entry + server registry entry (payload validator, optional sample sets) + client registry entry + page. No new tables unless the JSON payload truly cannot hold it.
 - The server always recomputes derived results from inputs; client-sent results are discarded.
-- Public use without sign-in is a requirement; saving and AI calls require sign-in. Signed-out work lives in localStorage and is offered for move-to-account after sign-in.
+- The Router defaults to public use; administrators may intentionally restrict publication or audience per interactive. Saving and AI calls require sign-in. Signed-out work lives in localStorage and is offered for move-to-account after sign-in.
 - AI features use the admin-configured provider chain (Foundry), never the Replit OpenAI integration; AI-suggested values must be confirmed one by one before they count.
 - Stage/presentation views use explicit high-contrast colours, not theme tokens, and live "what if" edits on stage are never saved.
 
@@ -24,6 +24,12 @@ The requested dual-screen scope is a draggable presentation pop-out, not a synch
 **Why:** the user clarified that it "just need[s] to popout a screen that can be dragged onto second monitor."
 
 **How to apply:** keep the main Router open and control the presentation in its own window; do not expand this into cross-window remote controls without a new request.
+
+Global-admin previews bypass interactive publication and audience restrictions, not ownership of another user's saved work. Disabling an interactive must not delete saved requests.
+
+**Why:** administrators need to review a tool without reopening it to its audience, and temporary availability changes must be reversible without user data loss.
+
+**How to apply:** distinguish admin preview from normal availability, preserve per-user data boundaries, and enforce audience restrictions on direct APIs as well as catalog listings.
 
 Keep stored routing output language-independent (canonical English) and localize explanations from the original inputs when displaying them. Never translate user-authored request text; only untouched built-in examples may be localized.
 

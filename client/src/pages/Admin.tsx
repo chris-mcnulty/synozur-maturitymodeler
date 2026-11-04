@@ -109,6 +109,9 @@ const RemediationMessaging = lazy(() =>
 const RouterGroundingManagement = lazy(() =>
   import("@/components/interactives/RouterGroundingManagement").then((m) => ({ default: m.RouterGroundingManagement })),
 );
+const InteractiveManagement = lazy(() =>
+  import("@/components/interactives/InteractiveManagement").then((m) => ({ default: m.default })),
+);
 import {
   Sidebar,
   SidebarContent,
@@ -2923,6 +2926,17 @@ export default function Admin() {
                 <SidebarGroupContent>
                   <SidebarMenu>
                     <SidebarMenuItem>
+                      <SidebarMenuButton
+                        onClick={() => setActiveSection('interactives')}
+                        isActive={activeSection === 'interactives'}
+                        data-testid="tab-interactives"
+                        tooltip="Interactives"
+                      >
+                        <Sparkles className="h-4 w-4" />
+                        <span className="group-data-[collapsible=icon]:hidden">Interactives</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
                       <SidebarMenuButton 
                         onClick={() => setActiveSection('tenants')}
                         isActive={activeSection === 'tenants'}
@@ -4592,6 +4606,12 @@ export default function Admin() {
 
               {activeSection === 'ai-usage' && (
                 <AiUsageDashboard />
+              )}
+
+              {activeSection === 'interactives' && isGlobalAdminUser(currentUser) && (
+                <Suspense fallback={<SectionFallback />}>
+                  <InteractiveManagement />
+                </Suspense>
               )}
 
               {activeSection === 'audit' && (

@@ -17,6 +17,7 @@ import { Loader2 } from "lucide-react";
 import Landing from "@/pages/Landing";
 import NotFound from "@/pages/not-found";
 import { isFullScreenInteractivePath } from "@shared/interactives/registry";
+import { InteractiveAccessGate } from "@/components/interactives/InteractiveAccessGate";
 
 // Lazily load all non-landing pages so the initial Landing-page bundle stays small.
 // Each page becomes its own JS chunk that the browser only fetches on demand.
@@ -97,9 +98,9 @@ function Router() {
               <Route path="/academies" component={Academies} />
               <Route path="/academies/:slug" component={AcademyDetail} />
               <Route path="/interactives" component={Interactives} />
-              <Route path="/interactives/automation-router" component={AutomationRouter} />
-              <Route path="/interactives/automation-router/present" component={AutomationRouterPresent} />
-              <Route path="/interactives/automation-router/card/:id" component={AutomationRouterCard} />
+              <Route path="/interactives/automation-router">{() => <InteractiveAccessGate slug="automation-router"><AutomationRouter /></InteractiveAccessGate>}</Route>
+              <Route path="/interactives/automation-router/present">{() => <InteractiveAccessGate slug="automation-router"><AutomationRouterPresent /></InteractiveAccessGate>}</Route>
+              <Route path="/interactives/automation-router/card/:id">{() => <InteractiveAccessGate slug="automation-router"><AutomationRouterCard /></InteractiveAccessGate>}</Route>
               <Route path="/assessment/:assessmentId" component={Assessment} />
               <Route path="/results/:assessmentId" component={Results} />
               <ProtectedRoute path="/me" component={Profile} />

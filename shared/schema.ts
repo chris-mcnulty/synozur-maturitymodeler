@@ -1999,6 +1999,20 @@ export type InsertAcademyTenant = z.infer<typeof insertAcademyTenantSchema>;
 // Automation Router). Items are private to their owner and never feed
 // assessment results, benchmarks, or admin reporting. Interactive-specific data
 // lives in `payload`, validated per interactive on the server.
+// Publishing/access configuration is separate from saved learner work.
+export const interactiveConfigurations = pgTable("interactive_configurations", {
+  slug: varchar("slug").primaryKey(),
+  status: text("status").notNull().default("published"),
+  audience: text("audience").notNull().default("everyone"),
+  tenantIds: json("tenant_ids").$type<string[]>().notNull().default([]),
+  featured: boolean("featured").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  title: text("title"),
+  description: text("description"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  updatedBy: varchar("updated_by").references(() => users.id, { onDelete: "set null" }),
+});
+
 export const interactiveItems = pgTable("interactive_items", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),

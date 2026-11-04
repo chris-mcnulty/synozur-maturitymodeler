@@ -42,6 +42,7 @@ export default function AutomationRouter() {
   const [selectedId, setSelectedId] = useState<string | null>(() => new URLSearchParams(search).get("item"));
   const [demoBusy, setDemoBusy] = useState(false);
   const returningStarter = useRef(false);
+  const demoLinkHandled = useRef(false);
 
   const items = store.items as Item[];
   const selected = items.find((i) => i.id === selectedId) ?? null;
@@ -93,13 +94,26 @@ export default function AutomationRouter() {
     try {
       const seeded = await store.loadDemoSet(IGNITE_DEMO_SET);
       toast({ title: t("interactives.ui.demoLoaded"), description: t("interactives.ui.demoReady", { count: seeded.length }) });
-      if (seeded[0]) openItem(seeded[0].id);
+      if (seeded[0] && !selectedId) openItem(seeded[0].id);
     } catch (err) {
       toast({ title: t("interactives.ui.demoLoadFailed"), description: apiErrorMessage(err), variant: "destructive" });
     } finally {
       setDemoBusy(false);
     }
   };
+
+  const loadDemoRef = useRef(loadDemo);
+  loadDemoRef.current = loadDemo;
+  useEffect(() => {
+    if (demoLinkHandled.current || new URLSearchParams(search).get("demo") !== "1" || store.isLoading) return;
+    demoLinkHandled.current = true;
+    const existingDemo = items.find((item) => item.demoSet === IGNITE_DEMO_SET);
+    if (existingDemo) {
+      if (!selectedId) openItem(existingDemo.id);
+      return;
+    }
+    void loadDemoRef.current();
+  }, [search, store.isLoading, demoCount, selectedId]);
 
   const removeDemo = async () => {
     setDemoBusy(true);

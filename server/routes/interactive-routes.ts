@@ -17,6 +17,7 @@ import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from "@shared/interactives/c
 import { storage } from "../storage";
 import { providerRegistry } from "../services/ai-providers/registry";
 import { registerRouterStarterRoutes } from "./router-starter-routes";
+import { ensureInteractiveAccess, registerInteractiveCatalogRoutes } from "./interactive-catalog-routes";
 
 const titleSchema = z.string().trim().min(1, "Title is required").max(MAX_TITLE_LENGTH);
 const descriptionSchema = z.string().trim().max(MAX_DESCRIPTION_LENGTH);
@@ -92,6 +93,8 @@ function takeSuggestToken(id: string): boolean {
 }
 
 export function registerInteractiveRoutes(app: Express) {
+  registerInteractiveCatalogRoutes(app);
+  app.use("/api/interactives/:slug", ensureInteractiveAccess);
   registerRouterStarterRoutes(app);
   const base = "/api/interactives/:slug";
 
