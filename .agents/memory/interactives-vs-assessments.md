@@ -31,6 +31,12 @@ Module-specific grounding must not dominate the shared Knowledge Base or push it
 
 **How to apply:** keep module grounding within its own administration, collapsed until requested; preserve the shared Knowledge Base for its main documents.
 
+Build starters belong in a wide, closeable and reopenable modal, not as a long document in the result sidebar.
+
+**Why:** the user found the generated output too narrow and oddly formatted, and wanted a roughly 30-second expectation plus clickable links.
+
+**How to apply:** keep the sidebar concise, render readable Markdown with safe clickable links, and make opening or closing the modal independent of generation. Show timing as an estimate, not a guarantee; reopening must not generate again.
+
 The requested dual-screen scope is a draggable presentation pop-out, not a synchronized laptop presenter console.
 
 **Why:** the user clarified that it "just need[s] to popout a screen that can be dragged onto second monitor."
