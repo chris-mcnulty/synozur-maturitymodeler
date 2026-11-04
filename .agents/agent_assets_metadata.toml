@@ -127,3 +127,17 @@ mtime_ms = 1793749062923
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/376069c8-71dc-4219-ad7d-a1aa93fb64c6/70ece744-7777-45be-a618-67c2f7c8e941"
 storage_version_token = "1793749071447688"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "xkeM8sJg3hm4oe7HjVhpR"
+uri = "file://attached_assets/Orion_Automation_Router_Next_Step_Grounding_Guide_1793814054679.md"
+type = "text"
+title = "Orion Automation Router Grounding Guide — v1.1"
+description = "Edited shared guide: removes mandatory per-domain/client files, preserves safety rules and platform links, and passes Orion's upload and activation validation with no warnings."
+logical_id = "df049033-07bb-4103-8e72-9e3dfffa4a38"
+content_hash = "sha256:e63eb093ccb7b01c1b0213980ddc3a58aab0e22285917723c96c8a83194300fc"
+size = 38036
+mtime_ms = 1793814161363
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/df049033-07bb-4103-8e72-9e3dfffa4a38/74e376aa-12e9-492a-80de-923c37c28710"
+storage_version_token = "1793814179046583"
+content_type = "text/markdown"
