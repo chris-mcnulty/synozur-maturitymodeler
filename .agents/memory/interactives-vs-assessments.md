@@ -61,6 +61,12 @@ Global-admin previews bypass interactive publication and audience restrictions, 
 
 **How to apply:** distinguish admin preview from normal availability, preserve per-user data boundaries, and enforce audience restrictions on direct APIs as well as catalog listings.
 
+Social-sharing previews promote the public interactive, never a user's saved request or generated starter.
+
+**Why:** LinkedIn and other external crawlers fetch previews without the user's authenticated session; private work must not become preview content.
+
+**How to apply:** keep metadata tool-specific and independent of account state or request parameters, and deliver it in the initial HTML rather than depending on client-side JavaScript.
+
 Keep stored routing output language-independent (canonical English) and localize explanations from the original inputs when displaying them. Never translate user-authored request text; only untouched built-in examples may be localized.
 
 **Why:** users can switch languages after saving, including for requests saved before localization existed. Changing language must not rewrite their saved work or restart a saved revisit period.

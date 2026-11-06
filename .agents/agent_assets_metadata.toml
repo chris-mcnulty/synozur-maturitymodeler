@@ -141,3 +141,17 @@ mtime_ms = 1793814161363
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/df049033-07bb-4103-8e72-9e3dfffa4a38/74e376aa-12e9-492a-80de-923c37c28710"
 storage_version_token = "1793814179046583"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "HLUDNal5HacQVChNF_jo5"
+uri = "file://client/public/social/automation-router-v1.png"
+type = "image"
+title = "Automation Router sharing card"
+description = "1200 × 630 LinkedIn/Open Graph image with Orion and Synozur branding, routing options, and a governance Stop boundary."
+logical_id = "a8dc97f6-08ac-4b9e-976b-a3406fdd8dc1"
+content_hash = "sha256:99f5bb6c7366eba55591536e8a8a153147c1ea44db3d25b1c76c501b12ef8700"
+size = 265113
+mtime_ms = 1793995457758
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/a8dc97f6-08ac-4b9e-976b-a3406fdd8dc1/823483a9-ff8e-4345-b57c-617c93e37149"
+storage_version_token = "1793995607231782"
+content_type = "image/png"

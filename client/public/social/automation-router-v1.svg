@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Orion Automation Router by Synozur</title>
+  <desc id="desc">Choose the simplest responsible way to automate Microsoft 365 work. Route from prompt to cowork task to skill to agent, or stop when governance says no. Free routing with a personalized starter after sign-in.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101327"/>
+      <stop offset=".55" stop-color="#17182d"/>
+      <stop offset="1" stop-color="#111525"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#a855f7"/><stop offset="1" stop-color="#6928d9"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#ffe2a2"/><stop offset="1" stop-color="#ffbf70"/>
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#a9a6ca" opacity=".13"/>
+    </pattern>
+    <filter id="shadow" x="-20%" y="-30%" width="140%" height="170%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#080a16" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#dots)" opacity=".42"/>
+  <path d="M0 0h1200v5H0z" fill="url(#violet)"/>
+  <!-- restrained echo of Orion's connected network-ring mark -->
+  <g fill="none" stroke="#8e52f5" stroke-width="1.25" opacity=".2">
+    <path d="M873 84 1000 68l120 71-15 132 35 113-96 119-144-27-76-110 22-135z"/>
+    <path d="m873 84 100 105 147-50m-147 50 110 84 35-134m-35 134 57 97m-57-97-144-27m144 27-96 119m96-119 83-18m-83 18-68-162m-101 162 101-162m0 0 85 38"/>
+    <path d="m1000 68-27 121-22 135m244-185-33 150m-87-216 87 216"/>
+  </g>
+  <g fill="#a855f7" opacity=".72">
+    <circle cx="873" cy="84" r="4"/><circle cx="1000" cy="68" r="5"/><circle cx="1120" cy="139" r="4"/>
+    <circle cx="1105" cy="271" r="5"/><circle cx="1140" cy="384" r="4"/><circle cx="1044" cy="503" r="5"/>
+    <circle cx="900" cy="476" r="4"/><circle cx="824" cy="366" r="5"/><circle cx="846" cy="231" r="4"/>
+    <circle cx="973" cy="189" r="5"/><circle cx="1083" cy="273" r="4"/><circle cx="1018" cy="408" r="4"/>
+  </g>
+  <g font-family="'Avenir Next LT Pro', 'Avenir Next', sans-serif">
+    <!-- Brand header -->
+    <g transform="translate(60 42)">
+      <circle cx="20" cy="20" r="17" fill="none" stroke="#f8f5ff" stroke-width="4"/>
+      <circle cx="20" cy="20" r="7" fill="none" stroke="#f8f5ff" stroke-width="3"/>
+      <path d="M30 31l13 13-8 8-13-13" fill="#f8f5ff"/>
+      <text x="57" y="29" fill="#fff" font-size="27" font-weight="700" letter-spacing="-.7">Orion</text>
+      <text x="58" y="46" fill="#b8b4ca" font-size="8.5" font-weight="700" letter-spacing="2.45">TRANSFORMATION AI</text>
+      <path d="M235 9v38" stroke="#55546b"/>
+      <path d="M256 14h17l9 9-9 9h-17z" fill="url(#violet)"/>
+      <text x="290" y="32" fill="#eeeaf8" font-size="17" font-weight="700" letter-spacing=".25">Synozur</text>
+      <text x="290" y="48" fill="#aaa7ba" font-size="9.5" letter-spacing="1.4">A BETTER WAY TO WORK</text>
+    </g>
+    <!-- Left-side promise -->
+    <text x="60" y="145" fill="#d5b8ff" font-size="12" font-weight="700" letter-spacing="2.25">MICROSOFT 365 · AUTOMATION ROUTER</text>
+    <text x="56" y="218" fill="#fff" font-size="61" font-weight="700" letter-spacing="-2.3">The right-sized</text>
+    <text x="56" y="282" fill="#fff" font-size="61" font-weight="700" letter-spacing="-2.3">way to automate.</text>
+    <text x="60" y="326" fill="#c8c6d5" font-size="20" font-weight="400">Start simple. Add capability only when the work calls for it.</text>
+    <text x="60" y="354" fill="#c8c6d5" font-size="20" font-weight="400">And stop when policy says it shouldn’t proceed.</text>
+    <g transform="translate(60 386)">
+      <rect width="340" height="36" rx="18" fill="#ffffff" fill-opacity=".075" stroke="#ffffff" stroke-opacity=".13"/>
+      <circle cx="18" cy="18" r="4" fill="#d8bdff"/>
+      <text x="31" y="23" fill="#ede8f8" font-size="13" font-weight="600">Choose the simplest responsible fit</text>
+    </g>
+    <!-- Routing board -->
+    <g filter="url(#shadow)">
+      <rect x="57" y="452" width="1086" height="126" rx="18" fill="#202137" stroke="#ffffff" stroke-opacity=".11"/>
+    </g>
+    <text x="78" y="477" fill="#aaa7c0" font-size="10" font-weight="700" letter-spacing="1.8">ROUTE THE REQUEST</text>
+    <g transform="translate(78 493)">
+      <rect width="157" height="49" rx="10" fill="#2b2942" stroke="#8c5ce0" stroke-opacity=".55"/>
+      <text x="78.5" y="30" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">Prompt</text>
+      <path d="M166 24h27m-7-6 7 6-7 6" fill="none" stroke="#a990d0" stroke-width="1.7"/>
+      <rect x="202" width="177" height="49" rx="10" fill="#2b2942" stroke="#8c5ce0" stroke-opacity=".55"/>
+      <text x="290.5" y="30" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">Cowork task</text>
+      <path d="M388 24h27m-7-6 7 6-7 6" fill="none" stroke="#a990d0" stroke-width="1.7"/>
+      <rect x="424" width="157" height="49" rx="10" fill="#2b2942" stroke="#8c5ce0" stroke-opacity=".55"/>
+      <text x="502.5" y="30" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">Skill</text>
+      <path d="M590 24h27m-7-6 7 6-7 6" fill="none" stroke="#a990d0" stroke-width="1.7"/>
+      <rect x="626" width="157" height="49" rx="10" fill="url(#violet)"/>
+      <text x="704.5" y="30" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">Agent</text>
+      <path d="M803 24h32" stroke="#7c7890" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <rect x="845" width="191" height="49" rx="10" fill="#332d2b" stroke="#efb969" stroke-opacity=".75"/>
+      <path d="M864 15v12m0 4v1" stroke="#ffd48b" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="951" y="30" text-anchor="middle" fill="#ffe0aa" font-size="15" font-weight="700">Governance stop</text>
+    </g>
+    <text x="79" y="562" fill="#aaa7c0" font-size="11.5">Appropriate options—not a ladder. Governance stop is a separate boundary.</text>
+    <!-- Conversion line, separated from route -->
+    <g transform="translate(829 40)">
+      <rect width="311" height="40" rx="20" fill="#f4c976"/>
+      <circle cx="21" cy="20" r="9" fill="#473b2d"/>
+      <path d="M17 20l3 3 5-6" fill="none" stroke="#f4c976" stroke-width="1.8"/>
+      <text x="42" y="25" fill="#292333" font-size="13" font-weight="700">Free routing · personalized starter</text>
+    </g>
+    <text x="829" y="99" fill="#b9b5c9" font-size="12">Sign in to get your tailored first step.</text>
+  </g>
+</svg>

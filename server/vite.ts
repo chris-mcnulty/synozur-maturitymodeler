@@ -5,6 +5,7 @@ import { createServer as createViteServer, createLogger } from "vite";
 import { type Server } from "http";
 import viteConfig from "../vite.config";
 import { nanoid } from "nanoid";
+import { applyInteractiveShareMetadata, hasInteractiveShareMetadata } from "./services/interactive-share-metadata";
 
 const viteLogger = createLogger();
 
@@ -54,6 +55,7 @@ export async function setupVite(app: Express, server: Server) {
 
       // always reload the index.html file from disk incase it changes
       let template = await fs.promises.readFile(clientTemplate, "utf-8");
+      template = applyInteractiveShareMetadata(template, url);
       template = template.replace(
         `src="/src/main.tsx"`,
         `src="/src/main.tsx?v=${nanoid()}"`,
@@ -79,7 +81,16 @@ export function serveStatic(app: Express) {
   app.use(express.static(distPath));
 
   // fall through to index.html if the file doesn't exist
-  app.use("*", (_req, res) => {
-    res.sendFile(path.resolve(distPath, "index.html"));
+  app.use("*", async (req, res, next) => {
+    const indexPath = path.resolve(distPath, "index.html");
+    if (!hasInteractiveShareMetadata(req.originalUrl)) {
+      return res.sendFile(indexPath);
+    }
+    try {
+      const template = await fs.promises.readFile(indexPath, "utf-8");
+      res.type("html").send(applyInteractiveShareMetadata(template, req.originalUrl));
+    } catch (error) {
+      next(error);
+    }
   });
 }
