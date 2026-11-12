@@ -155,3 +155,87 @@ mtime_ms = 1793995457758
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/a8dc97f6-08ac-4b9e-976b-a3406fdd8dc1/823483a9-ff8e-4345-b57c-617c93e37149"
 storage_version_token = "1793995607231782"
 content_type = "image/png"
+
+[[outputs]]
+id = "cZ-eI2S4RvLLlMObQU23O"
+uri = "file://generated-artifacts/patent-grounding/supplement.docx"
+type = "word_document"
+title = "Technical supplement — editable Word"
+description = "12-page counsel-review disclosure with system and method detail, two worked examples, concurrency limits, and seven figure descriptions."
+logical_id = "9129811f-5636-4503-bc59-a4970ccf0839"
+content_hash = "sha256:a6d32a488b85300326e45236ab965c4db3d666324c18137c22ccb68adfdc4473"
+size = 18966
+mtime_ms = 1794517807979
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/9129811f-5636-4503-bc59-a4970ccf0839/5e7fbe49-f7f5-4e2b-b6eb-9a867f9ae5c5"
+storage_version_token = "1794517844803851"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "9Pu4-qvFUYupn9kJmPUkb"
+uri = "file://generated-artifacts/patent-grounding/supplement.pdf"
+type = "pdf"
+title = "Technical supplement — PDF"
+description = "Matching PDF exported from the editable Word supplement; counsel-review draft, not for filing."
+logical_id = "650934e9-83c4-4e1b-acbe-6b03efbcdb0a"
+content_hash = "sha256:8347a8bb4627ef60628f40234134343fe719e69d182bc510dc875c3a50e2ccd2"
+size = 95018
+mtime_ms = 1794517810454
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/650934e9-83c4-4e1b-acbe-6b03efbcdb0a/4d18e565-c83f-4a22-9525-e09f63441875"
+storage_version_token = "1794517845351836"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "4nHRrNo19UTDk1At7qE7Y"
+uri = "file://generated-artifacts/patent-grounding/verification.docx"
+type = "word_document"
+title = "Factual verification table — editable Word"
+description = "36 evidence entries separating implemented Orion mechanisms, supplied drafting statements, and optional embodiments; includes unresolved questions."
+logical_id = "a6c95552-7bdb-4b79-8880-fd05a5f389e9"
+content_hash = "sha256:632bbe84eb04ec5a60116d2442cc5805299decf50c90ffd355765049b4841d52"
+size = 14728
+mtime_ms = 1794517812032
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/a6c95552-7bdb-4b79-8880-fd05a5f389e9/68556460-2bba-4e27-ad33-d2847988534c"
+storage_version_token = "1794517845834667"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "x3191RMeLZ5featLbug8f"
+uri = "file://generated-artifacts/patent-grounding/verification.pdf"
+type = "pdf"
+title = "Factual verification table — PDF"
+description = "Matching 7-page source-verification and inventor-question companion."
+logical_id = "32628253-e01f-4d86-8f31-5fe44ee063cf"
+content_hash = "sha256:e9052128d00898841f8ac34ba2f52a0ccc996ace23f586a19203b99b5d0285df"
+size = 125461
+mtime_ms = 1794517813235
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/32628253-e01f-4d86-8f31-5fe44ee063cf/d06be7d3-6879-416c-8da5-0d0a7c1f7714"
+storage_version_token = "1794517846339781"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "yAtFoxYrPJ8jT8nf1nxGQ"
+uri = "file://generated-artifacts/patent-grounding/integration.docx"
+type = "word_document"
+title = "Application integration memorandum — editable Word"
+description = "Exact replacement for supplied paragraph [0048], proposed [0053]–[0103] insertion map, FIGS. 8–14 mapping, and technical corrections."
+logical_id = "73db3196-022d-436b-a775-4cf9f2dda518"
+content_hash = "sha256:da3aaed2030e72d9634f4f94a5df1a8be677fa71768da67bb1440abbbd8a9455"
+size = 13925
+mtime_ms = 1794517814823
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/73db3196-022d-436b-a775-4cf9f2dda518/7fb39e33-020d-446d-979e-250923eddadc"
+storage_version_token = "1794517846741465"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "AgHrHAmi77V8UHJuENmkB"
+uri = "file://generated-artifacts/patent-grounding/integration.pdf"
+type = "pdf"
+title = "Application integration memorandum — PDF"
+description = "Matching 7-page memorandum based on the full application text supplied during review; includes the precedence ambiguity and counsel-only claim connections."
+logical_id = "8a541cfb-7b9c-48bf-804a-7369f5950815"
+content_hash = "sha256:c56ed7da8df984b80f2ee486de91ba590798faefc015cee6a0fa0545c4a9a70d"
+size = 110142
+mtime_ms = 1794517816158
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/8a541cfb-7b9c-48bf-804a-7369f5950815/526e44ba-e614-4cef-a895-99b75de999a1"
+storage_version_token = "1794517847138705"
+content_type = "application/pdf"
