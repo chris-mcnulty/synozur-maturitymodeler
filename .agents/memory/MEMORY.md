@@ -21,5 +21,5 @@
 - [Report regression QA](report-regression-qa.md) — use regular-owner permissions and stale caches; distinguish browser/video prerequisites and synthetic PDF page markers.
 - [Interactives vs assessments](interactives-vs-assessments.md) — decision tools live in a separate shell; never feed assessment results; server recomputes; public use, sign-in to save.
 - [Starter latency observations](starter-latency-observations.md) — keep mocked-provider timing out of real admin history; distinguish local optimizations from provider latency variation.
-- [Judgment Boundary privacy](judgment-boundary-privacy.md) — public completion and consent-only capture are an explicit exception to signed-in interactive persistence; isolate shared answers from trackers.
+- [Judgment Boundary privacy](judgment-boundary-privacy.md) — public results; sign-in to save/share/export; disclose terms and marketing email use; isolate shared answers from trackers.
 - [Shared database tests](shared-database-tests.md) — suites changing global interactive policies must not race tests relying on those policies; use sequential execution or isolated databases.

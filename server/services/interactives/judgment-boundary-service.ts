@@ -44,10 +44,10 @@ export function emailRecord(prepared: PreparedCapture) {
   const sections = recordSections(prepared.result.input,prepared.capture.company);
   return {
     subject:c.copy.emailSubject,
-    text:[c.copy.emailIntro,...sections.flatMap(s=>[s.title,...s.lines]),c.copy.emailOutro].join("\n\n"),
+    text:[c.copy.emailIntro,...sections.flatMap(s=>[s.title,...s.lines]),content.copy.emailOutro].join("\n\n"),
     html:`<p>${escapeEmail(c.copy.emailIntro)}</p>` + sections.map(s =>
       `<h2>${escapeEmail(s.title)}</h2>${s.lines.map(line=>`<p>${escapeEmail(line)}</p>`).join("")}`).join("") +
-      `<p>${escapeEmail(c.copy.emailOutro)}</p>`,
+      `<p>${escapeEmail(content.copy.emailOutro)}</p>`,
   };
 }
 export interface CaptureDependencies {

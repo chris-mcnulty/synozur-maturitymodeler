@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import { db } from "../db";
+import { ensureAuthenticated } from "../auth";
+import { encodeShare } from "@shared/interactives/judgment-boundary/share";
 import { finopsJbSessions } from "@shared/schema";
 import { content } from "@shared/interactives/judgment-boundary/config";
 import { captureRecord, CaptureError, CaptureLimiter, type PreparedCapture } from "../services/interactives/judgment-boundary-service";
@@ -34,7 +36,15 @@ export async function reserveCapture(p: PreparedCapture) {
 export function registerJudgmentBoundaryRoutes(app: Express) {
   // Registered after the shared /api/interactives/:slug availability middleware.
   // Deliberately no read/list API and no generic interactive-item persistence.
-  app.post("/api/interactives/judgment-boundary/record",async (req,res) => {
+  app.post("/api/interactives/judgment-boundary/share", ensureAuthenticated, (req,res) => {
+    res.setHeader("Cache-Control","private, no-store");
+    try {
+      return res.json({fragment:encodeShare(req.body?.record)});
+    } catch {
+      return res.status(400).json({error:content.copy.invalidShare});
+    }
+  });
+  app.post("/api/interactives/judgment-boundary/record",ensureAuthenticated,async (req,res) => {
     res.setHeader("Cache-Control","private, no-store");
     const origin = req.get("origin");
     // Reject cross-origin browser form submissions; do not trust forwarded hosts.

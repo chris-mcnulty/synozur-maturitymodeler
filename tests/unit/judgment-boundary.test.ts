@@ -124,7 +124,7 @@ describe("Private versioned sharing",()=>{
       "https://www.synozur.com/white-papers/where-the-operating-model-meets-the-budget");
     const r={...record(),configVersion:old.version};
     expect(evaluateRecord(decodeShare(encodeShare(r))).config).toBe(old);
-    expect(evaluateRecord(record()).config.version).toBe("2026-11-17.3");
+    expect(evaluateRecord(record()).config.version).toBe(content.version);
   });
   it("configures the supplied maturity assessment without changing older shared records",()=>{
     expect(content.ctas.find(c=>c.id==="assessment")!.url).toBe("https://orion.synozur.com/finops-for-ai");

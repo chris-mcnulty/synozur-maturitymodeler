@@ -9,6 +9,7 @@ type SavedState = "saved" | "emailed" | "emailFailed" | "";
 
 export function RecordActions({
   config,
+  signedIn,
   utm,
   company,
   email,
@@ -28,6 +29,7 @@ export function RecordActions({
   onShare,
 }: {
   config: Content;
+  signedIn: boolean;
   utm: Utm;
   company: string;
   email: string;
@@ -80,6 +82,12 @@ export function RecordActions({
         <div className="jb-panel-inner">
           <h2 className="jb-section-heading">{copy.captureTitle}</h2>
           <p className="jb-section-lede">{copy.captureBody}</p>
+          {!signedIn ? (
+            <div className="space-y-3">
+              <p>Create an account or sign in to save, download, print or share your Decision Record. Sign-in opens a new tab; keep this tab open and return here afterward.</p>
+              <Button asChild><a href="/auth?redirect=%2Ffinops%2Fjudgment-boundary" target="_blank" rel="noopener noreferrer">Sign in or create an account</a></Button>
+            </div>
+          ) : (
           <form className="jb-capture hs-do-not-collect" data-hs-do-not-collect="true" onSubmit={onSubmit}>
             <div className="jb-capture-fields">
               <div className="jb-min-width-0">
@@ -95,6 +103,7 @@ export function RecordActions({
               <input type="checkbox" checked={consent} onChange={(event) => onConsentChange(event.target.checked)} />
               <span>{copy.consentLabel}</span>
             </label>
+            <p className="text-sm"><a className="underline" href="https://www.synozur.com/terms" target="_blank" rel="noopener noreferrer">Terms and Conditions</a>{" · "}<a className="underline" href="https://www.synozur.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p>
             <label className="jb-check-line">
               <input type="checkbox" checked={sendEmail} onChange={(event) => onSendEmailChange(event.target.checked)} />
               <span>{copy.sendEmailLabel}</span>
@@ -110,9 +119,10 @@ export function RecordActions({
               </Button>
             </div>
           </form>
+          )}
         </div>
       </section>
-      <div className="jb-action-row jb-screen-only">
+      {signedIn && <div className="jb-action-row jb-screen-only">
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={onDownload}>
             <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />{copy.download}
@@ -124,7 +134,7 @@ export function RecordActions({
             <Link2 className="h-4 w-4" aria-hidden="true" />{copy.share}
           </Button>
         </div>
-      </div>
+      </div>}
     </>
   );
 }

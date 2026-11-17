@@ -9,7 +9,10 @@ const mocks=vi.hoisted(()=>({
 }));
 vi.mock("../../server/db",()=>({db:{transaction:mocks.transaction}}));
 vi.mock("../../server/services/interactives/catalog-service",()=>({getCatalogEntry:mocks.access,listCatalog:vi.fn()}));
-vi.mock("../../server/auth",()=>({ensureGlobalAdmin:(_q:any,_s:any,n:any)=>n()}));
+vi.mock("../../server/auth",()=>({
+  ensureGlobalAdmin:(_q:any,_s:any,n:any)=>n(),
+  ensureAuthenticated:(req:any,res:any,next:any)=>req.isAuthenticated() ? next() : res.status(401).json({error:"Authentication required"}),
+}));
 vi.mock("../../server/sendgrid",()=>({
   getUncachableSendGridClient:vi.fn(async()=>({client:{send:mocks.send},fromEmail:"test@example.test"})),
   buildEmailFrom:vi.fn(async()=>({name:"Synozur",email:"test@example.test"})),
@@ -25,9 +28,10 @@ function body() {
   return {record,consent:true,sendEmail:false,requestId:"c572da84-346e-4ede-b0a7-d3747d3eff14"};
 }
 let ip=0;
-function app() {
+function app(authenticated=true) {
   const a=express();a.set("trust proxy",true);a.use(express.json());
-  a.use((req,_res,next)=>{(req as any).isAuthenticated=()=>false;next();});
+  a.use((req,_res,next)=>{(req as any).isAuthenticated=()=>authenticated;
+    if(authenticated) (req as any).user={id:"test-user",role:"user"};next();});
   a.use("/api/interactives/:slug",ensureInteractiveAccess);
   registerJudgmentBoundaryRoutes(a);return a;
 }
@@ -43,6 +47,23 @@ beforeEach(()=>{
   mocks.send.mockResolvedValue({});
 });
 describe("Public Judgment Boundary endpoint",()=>{
+  it("requires an account for saving and generating a share link",async()=>{
+    for(const action of ["record","share"]) {
+      const response=await request(app(false)).post(`/api/interactives/judgment-boundary/${action}`).send(body());
+      expect(response.status).toBe(401);
+    }
+    expect(mocks.transaction).not.toHaveBeenCalled();
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+  it("allows signed-in sharing of a validated contact-free snapshot",async()=>{
+    const response=await request(app()).post("/api/interactives/judgment-boundary/share")
+      .send({record:{...body().record,email:"private@example.test",company:"Private Company"}});
+    expect(response.status).toBe(200);
+    expect(response.body.fragment).toMatch(/^#jb=/);
+    expect(decodeURIComponent(response.body.fragment)).not.toContain("private@example.test");
+    expect(decodeURIComponent(response.body.fragment)).not.toContain("Private Company");
+    expect((await request(app()).post("/api/interactives/judgment-boundary/share").send({record:{}})).status).toBe(400);
+  });
   it("gates direct API access, including disabled and restricted tools",async()=>{
     for(const reason of ["not_available","tenant_restricted","sign_in_required"]){
       mocks.access.mockResolvedValueOnce({allowed:false,reason});

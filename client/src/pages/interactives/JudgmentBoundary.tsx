@@ -8,7 +8,9 @@ import {
   type DecisionInput,
   type ProcessInput,
 } from "@shared/interactives/judgment-boundary/engine";
-import { decodeShare, encodeShare, landingUtm, type Utm } from "@shared/interactives/judgment-boundary/share";
+import { decodeShare, landingUtm, type Utm } from "@shared/interactives/judgment-boundary/share";
+import { useAuth } from "@/hooks/use-auth";
+import { queryClient } from "@/lib/queryClient";
 import { trackJudgment } from "@/lib/interactives/judgment-boundary-analytics";
 import { ControlQuestions } from "@/components/interactives/judgment-boundary/ControlQuestions";
 import { DecisionRecord } from "@/components/interactives/judgment-boundary/DecisionRecord";
@@ -57,6 +59,7 @@ function customLabelsFrom(record: DecisionInput | null): Record<string, string> 
 }
 
 export default function JudgmentBoundaryPage() {
+  const { user } = useAuth();
   const initial = useMemo(readInitialState, []);
   const [screen, setScreen] = useState<Screen>(initial.screen);
   const [invalidShare, setInvalidShare] = useState(initial.invalidShare);
@@ -94,7 +97,13 @@ export default function JudgmentBoundaryPage() {
     () => record ? getContent(record.configVersion) : currentContent,
     [record],
   );
-  const copy = activeContent.copy;
+  // Access/legal policy is current even when viewing an archived decision record.
+  const copy = { ...activeContent.copy, ...Object.fromEntries(
+    ["privacy", "captureTitle", "captureBody", "consentLabel", "emailOutro"].map(key => [
+      key, currentContent.copy[key as keyof typeof currentContent.copy],
+    ]),
+  ) };
+  const displayContent = { ...activeContent, copy };
   const result = useMemo(() => record ? evaluateRecord(record) : null, [record]);
   const selectedProcesses = useMemo(() => selectedIds.map((id) => ({
     id,
@@ -124,6 +133,22 @@ export default function JudgmentBoundaryPage() {
   useEffect(() => {
     if (captureMessage) captureMessageRef.current?.focus();
   }, [captureMessage]);
+
+  useEffect(() => {
+    const refresh = () => { void queryClient.invalidateQueries({ queryKey: ["/api/user"] }); };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, []);
+
+  useEffect(() => {
+    if (user?.email) setEmail(current => current || user.email || "");
+  }, [user?.email]);
+
+  function requireAccount(): boolean {
+    if (user) return true;
+    setCaptureMessage("Sign in to save, download, print or share your record.");
+    return false;
+  }
 
   useEffect(() => {
     if (invalidShare && screen === "intro") {
@@ -304,7 +329,7 @@ export default function JudgmentBoundaryPage() {
   }
 
   function openShareReview() {
-    if (!record) return;
+    if (!record || !requireAccount()) return;
     const labels = Object.fromEntries(record.processes.filter((process) => process.id.startsWith("custom-")).map((process, index) => [
       process.id,
       template(copy.neutralLabel, { index: index + 1 }),
@@ -322,7 +347,7 @@ export default function JudgmentBoundaryPage() {
   }
 
   async function copyShareLink() {
-    if (!record || !shareReviewed) return;
+    if (!record || !shareReviewed || !requireAccount()) return;
     const shareRecord: DecisionInput = {
       ...record,
       processes: record.processes.map((process) => process.id.startsWith("custom-")
@@ -331,7 +356,13 @@ export default function JudgmentBoundaryPage() {
     };
     let fragment: string;
     try {
-      fragment = encodeShare(shareRecord);
+      const response = await fetch("/api/interactives/judgment-boundary/share", {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ record: shareRecord }),
+      });
+      if (!response.ok) throw new Error("Unable to share");
+      fragment = (await response.json()).fragment;
     } catch {
       setShareMessage(copy.invalidShare);
       return;
@@ -346,7 +377,7 @@ export default function JudgmentBoundaryPage() {
   }
 
   async function downloadPdf() {
-    if (!record) return;
+    if (!record || !requireAccount()) return;
     try {
       const pdf = await import("@/services/judgmentBoundaryPdf");
       await pdf.downloadJudgmentPdf(record, savedCompany || undefined);
@@ -358,7 +389,7 @@ export default function JudgmentBoundaryPage() {
 
   async function saveRecord(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!record) return;
+    if (!record || !requireAccount()) return;
     if (!consent || (sendEmail && !email.trim()) || company.length > 160 || email.length > 254) {
       setCaptureMessage(copy.captureError);
       return;
@@ -388,6 +419,7 @@ export default function JudgmentBoundaryPage() {
       });
       if (!response.ok) {
         const statusCopy: Record<number, string> = {
+          401: "Sign in again to save your record.",
           400: copy.captureError,
           409: copy.duplicateError,
           429: copy.rateError,
@@ -436,7 +468,7 @@ export default function JudgmentBoundaryPage() {
       <div className="jb-shell">
         <div className="jb-brandline"><strong>{copy.brand}</strong><span>{copy.eyebrow}</span></div>
         {screen === "intro" ? (
-          <IntroPanel config={activeContent} onStart={start} />
+          <IntroPanel config={displayContent} onStart={start} />
         ) : (
           <>
             {currentStep >= 0 && <StepProgress config={activeContent} currentStep={currentStep} />}
@@ -496,7 +528,8 @@ export default function JudgmentBoundaryPage() {
                 <div className="jb-results-stack">
                   <DecisionRecord result={result} config={activeContent} company={savedCompany} />
                   <RecordActions
-                    config={activeContent}
+                    config={displayContent}
+                    signedIn={Boolean(user)}
                     utm={utm}
                     company={company}
                     email={email}
@@ -512,7 +545,7 @@ export default function JudgmentBoundaryPage() {
                     onSendEmailChange={(value) => { setSendEmail(value); resetRequest(); }}
                     onSubmit={saveRecord}
                     onDownload={() => void downloadPdf()}
-                    onPrint={() => window.print()}
+                    onPrint={() => { if (requireAccount()) window.print(); }}
                     onShare={openShareReview}
                   />
                 </div>
@@ -528,7 +561,10 @@ export default function JudgmentBoundaryPage() {
             </div>
           </section>
         )}
-        <footer className="jb-footer">{template(copy.footer, { date: activeContent.statusVerifiedAsOf })}</footer>
+        <footer className="jb-footer">
+          <p>{template(copy.footer, { date: activeContent.statusVerifiedAsOf })}</p>
+          <p>Use of this tool is subject to Synozur’s <a className="underline" href="https://www.synozur.com/terms" target="_blank" rel="noopener noreferrer">Terms and Conditions</a> and <a className="underline" href="https://www.synozur.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</p>
+        </footer>
       </div>
       <ShareReview
         open={shareOpen}
