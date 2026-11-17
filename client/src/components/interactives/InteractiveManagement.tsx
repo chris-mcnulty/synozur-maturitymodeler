@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, BookOpen, RefreshCw, Save, Sparkles } from "lucide-react";
 import type { CatalogEntry, InteractiveSettings } from "@shared/interactives/catalog";
+import { content as judgmentContent } from "@shared/interactives/judgment-boundary/config";
 
 type Tenant = { id: string; name: string };
 type AdminResponse = { interactives: CatalogEntry[]; tenants: Tenant[] };
@@ -130,6 +131,11 @@ function InteractiveForm({ entry, tenants }: { entry: CatalogEntry; tenants: Ten
         </div>
         {notice && <p role={mutation.isError ? "alert" : "status"} className={`text-sm md:col-span-2 ${mutation.isError ? "text-destructive" : "text-muted-foreground"}`}>{notice}</p>}
       </CardContent>
+      {entry.slug === "judgment-boundary" && <section className="border-t p-5 space-y-2">
+        <h3 className="font-semibold">{judgmentContent.copy.readinessTitle}</h3>
+        <p className="text-sm text-muted-foreground">{judgmentContent.ctas.some(c=>!c.url) ? judgmentContent.copy.readinessBody : judgmentContent.copy.ready}</p>
+        <ul className="space-y-1 text-sm">{judgmentContent.ctas.map(c=><li key={c.id}>{c.label}: {c.url ?? judgmentContent.copy.unavailable}</li>)}</ul>
+      </section>}
       {entry.slug === "automation-router" && (
         <section className="border-t">
           <div className="flex flex-wrap items-center justify-between gap-3 p-5">

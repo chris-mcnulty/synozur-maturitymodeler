@@ -1,0 +1,142 @@
+# Who Decides? Judgment Boundary Builder
+
+## Release readiness
+
+- Public route: `/finops/judgment-boundary`.
+- Availability, audience, ordering and display overrides use **Admin → Interactives**.
+  The default is published/everyone. Availability also gates direct capture APIs.
+- **Not ready for marketing launch:** the worksheet destination has not been
+  supplied or verified. That CTA is non-clickable and the administration panel
+  lists the missing destination.
+- The existing `https://www.synozur.com/contact` destination was reused for
+  **Talk to Synozur** after checking the existing landing-page link and its HTTP
+  response.
+- The user supplied the FinOps maturity assessment destination:
+  `https://orion.synozur.com/finops-for-ai`. It returned HTTP 200 and is configured
+  for new records. Older shared records retain their original release.
+- The user supplied the white-paper landing page:
+  `https://www.synozur.com/white-papers/where-the-operating-model-meets-the-budget`.
+  It returned HTTP 200 and is configured for new records. Older shared records
+  retain their original release.
+- Marketing must supply the worksheet HTTP(S) URL and approve content before
+  launch. Do not substitute unrelated assessments or guessed destinations.
+- `statusVerifiedAsOf` is the supplied content date **2026-11-17**, not an
+  independent verification of Microsoft's current products or settings.
+- Nothing in this task publishes the app.
+
+## Moving from development to production
+
+This is application functionality, not an assessment model or database-authored
+course. There is no `.model` export/import step. Merge and release the application
+code, including its content JSON and retained versions. Apply the additive SQL
+migration to the existing production database through the approved release
+process before enabling capture. Do not copy development session/contact data.
+
+Interactive publication/audience/order overrides are independent database
+settings: check them in production under Admin → Interactives. When there is no
+stored override, this tool defaults to published and everyone. Existing overrides
+are respected and never replaced by setup. SendGrid uses the existing production
+connection; no new credentials or email service are introduced.
+
+## Content releases
+
+All module copy, definitions, choices, guidance, rule conditions and CTA
+destinations are in `shared/interactives/judgment-boundary/content.json`.
+`contentSchema` validates it at import time and in tests.
+
+Before editing a released file:
+
+1. Edit `content.json`, increment its content version and keep stable IDs.
+2. Run `npx tsx scripts/release-judgment-content.ts` to append its immutable
+   snapshot to `versions.json`. Existing versions cannot be overwritten.
+3. Run `npm run check`, `npm test` and `npm run build`.
+
+An invariant rejects changes made without incrementing the content version.
+Do not replace archived versions with new wording or links. A saved/shared
+record pins its content version, rule version and original date. Shared results
+are recomputed from strictly validated inputs; clients cannot supply counts,
+guidance or HTML. The rule format currently supports rule version `1`.
+
+## Privacy and storage
+
+Flow answers and contact drafts exist in React memory only. There is no draft
+API, localStorage, sessionStorage, automatic account save or marketing opt-in.
+PDF, print, completion and sharing require no login or contact form.
+
+The share review starts custom processes with neutral labels and previews the
+entire non-contact record. Review and confirmation are required before copying.
+Contact fields are allowlist-excluded. Encoding is **not encryption**: anyone
+holding the link can decode its reviewed answers.
+
+For direct tool visits, an early same-origin script transfers incoming fragments
+and allowlisted UTMs into memory, then clears the query and fragment before
+optional page trackers run. This page omits the HubSpot embed and Google Fonts
+links, using Orion's locally hosted Avenir instead; catalog links use
+a fresh document rather than inheriting its form collector. The optional form
+also explicitly opts out of non-HubSpot form collection. Other Orion pages keep
+their existing tracking. Only the specified `jb_*` events are emitted by the
+module. Their payloads override URL/referrer/title and include no free text,
+company, email, answers or share URL. Tracker absence/failure is non-fatal.
+
+`POST /api/interactives/judgment-boundary/record` is the only persistence
+operation. It requires explicit consent and a complete valid record. It
+recomputes the ownership count server-side and stores the pinned input snapshot
+in `finops_jb_sessions`. No record read/list endpoint exists. Email/company are
+nullable and are never returned. Existing session/auth services are unchanged.
+
+The endpoint rejects cross-site browser submissions, limits body size and
+requests, and atomically reserves a request ID and record/recipient fingerprint
+before using the existing SendGrid transport. Database recipient/global caps
+apply across server instances. Only a canonical branded record can be sent;
+there are no caller-supplied subject, HTML, destination URL or attachment fields.
+Delivery tracking is disabled. SendGrid errors are not exposed or logged with
+contact details. A provider failure leaves the explicitly consented save intact,
+reports the failure, and does not automatically resend. Duplicate requests are
+rejected to avoid ambiguous retries becoming repeated emails.
+
+## Database setup
+
+Use the existing database; no database is provisioned or replaced:
+
+```sh
+npx tsx scripts/setup-judgment-boundary.ts
+```
+
+This runs only additive `migrations/0014_judgment_boundary.sql`. It is idempotent,
+creates the dedicated table/indexes/checks, and does not update assessment data.
+The existing post-merge script also runs it after its normal schema setup.
+
+## Verification
+
+Unit/integration tests cover rule mappings, flags, counts, thresholds, next-move
+ordering, schema/content validation, process limits, sharing/UTMs, consent,
+recomputation, escaping, idempotency, caps, availability and safe email behavior.
+Email transport is mocked in automated tests; real recipients must never be
+contacted during QA.
+
+The existing test suite shares a development database and changes global
+publication/grounding policies. Test files run sequentially to avoid those
+policies racing unrelated item/starter tests.
+
+PDF uses Orion's Avenir and tagged-PDF accessibility helpers and draws actual
+text. Two-column layout uses readable text and adds pages rather than shrinking
+or clipping. Print keeps the same record and omits navigation, CTAs and capture.
+Generated QA PDFs/screenshots belong under gitignored `generated-artifacts/`.
+
+### Final verification results
+
+- TypeScript, the existing unit/integration suite and the production build passed.
+- One focused anonymous browser journey covered completion, retained answers,
+  reviewed sharing, version-pinned restoration, end-only consent and a real
+  save-only request. Email success/failure used a browser sink; transport behavior
+  and abuse protections also have automated server tests. No real mail was sent.
+- The mobile navigation overflow found during that pass was fixed and checked
+  again at 375px: no elements extended beyond the viewport.
+- Native keyboard Space was confirmed with Chromium after the remote test
+  harness could not deliver that key. Tab, Enter and arrow navigation also passed.
+- The three-process PDF was one page; the six-process PDF was two pages.
+  Worst-case print fixtures with long labels and multiple flags used two readable
+  pages. Print was rendered and visually inspected with dark backgrounds and focus
+  outlines removed; guidance, inherited controls, next moves and footer remained.
+- Automation Router and an existing assessment model route rendered unchanged.
+  The single synthetic consented save was removed by its exact recorded ID.

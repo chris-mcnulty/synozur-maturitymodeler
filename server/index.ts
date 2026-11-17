@@ -57,7 +57,8 @@ app.use((req, res, next) => {
   const path = req.path;
   // Router guide/starter responses may contain private user or reference text.
   // Retain method/status/duration, but never serialize these response bodies.
-  const privateRouterResponse = path.startsWith("/api/admin/interactives/automation-router/guides") ||
+  const privateRouterResponse = path.startsWith("/api/interactives/judgment-boundary") ||
+    path.startsWith("/api/admin/interactives/automation-router/guides") ||
     /^\/api\/interactives\/automation-router\/items\/[^/]+\/starter(?:\/|$)/.test(path);
   let capturedJsonResponse: Record<string, any> | undefined = undefined;
 

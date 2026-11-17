@@ -10,6 +10,9 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    // Integration suites share the development database and temporarily change
+    // global publication/grounding settings. Parallel files race those policies.
+    fileParallelism: false,
     include: [
       'tests/unit/**/*.test.ts',
       'tests/integration/**/*.test.ts',

@@ -1,8 +1,30 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, json, boolean, unique, index, date } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, json, boolean, unique, index, date, check } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import type { StarterTiming } from "./interactives/automation-router/latency";
+import type { DecisionInput } from "./interactives/judgment-boundary/engine";
+
+// Dedicated opt-in capture: anonymous flow inputs are never persisted automatically.
+export const finopsJbSessions = pgTable("finops_jb_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at").notNull(),
+  answers: json("answers").$type<DecisionInput>().notNull(),
+  decisionsOwnedCount: integer("decisions_owned_count").notNull(),
+  utmSource: text("utm_source"),
+  utmMedium: text("utm_medium"),
+  utmCampaign: text("utm_campaign"),
+  email: text("email"),
+  company: text("company"),
+  consent: boolean("consent").notNull(),
+  deliveryKey: varchar("delivery_key", {length:64}).notNull().unique(),
+}, table => ({
+  createdIdx:index("idx_finops_jb_created").on(table.createdAt),
+  emailCreatedIdx:index("idx_finops_jb_email_created").on(table.email,table.createdAt),
+  consentRequired:check("finops_jb_consent_required",sql`${table.consent} = true`),
+  ownedRange:check("finops_jb_owned_range",sql`${table.decisionsOwnedCount} BETWEEN 0 AND 6`),
+}));
 
 // Users table
 export const users = pgTable("users", {

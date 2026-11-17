@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "wouter";
+import { Link as RouterLink } from "wouter";
+import type { ComponentProps } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Bookmark, Boxes, BriefcaseBusiness, Compass, LockKeyhole, Presentation, Route as RouteIcon, ShieldCheck, Sparkles } from "lucide-react";
@@ -10,6 +11,17 @@ import { useAuth } from "@/hooks/use-auth";
 import { CLIENT_INTERACTIVES } from "@/lib/interactives/registry";
 import { openPresentationPopout, presentationWindowUrl } from "@/lib/interactives/presentation-window";
 import type { CatalogEntry } from "@shared/interactives/catalog";
+
+function Link(props: ComponentProps<typeof RouterLink>) {
+  return <RouterLink {...props} onClick={(event) => {
+    props.onClick?.(event);
+    // Start the consent-only tool without marketing collectors from this page.
+    if (!event.defaultPrevented && props.href === "/finops/judgment-boundary") {
+      event.preventDefault();
+      window.location.assign(props.href);
+    }
+  }} />;
+}
 
 export default function Interactives() {
   const { t } = useTranslation();

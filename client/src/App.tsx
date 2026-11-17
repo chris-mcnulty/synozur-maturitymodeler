@@ -43,6 +43,7 @@ const Academies = lazy(() => import("@/pages/Academies"));
 const AcademyDetail = lazy(() => import("@/pages/AcademyDetail"));
 const Interactives = lazy(() => import("@/pages/Interactives"));
 const AutomationRouter = lazy(() => import("@/pages/interactives/AutomationRouter"));
+const JudgmentBoundary = lazy(() => import("@/pages/interactives/JudgmentBoundary"));
 const AutomationRouterPresent = lazy(() => import("@/pages/interactives/AutomationRouterPresent"));
 const AutomationRouterCard = lazy(() => import("@/pages/interactives/AutomationRouterCard"));
 
@@ -98,6 +99,7 @@ function Router() {
               <Route path="/academies" component={Academies} />
               <Route path="/academies/:slug" component={AcademyDetail} />
               <Route path="/interactives" component={Interactives} />
+              <Route path="/finops/judgment-boundary">{() => <InteractiveAccessGate slug="judgment-boundary"><JudgmentBoundary /></InteractiveAccessGate>}</Route>
               <Route path="/interactives/automation-router">{() => <InteractiveAccessGate slug="automation-router"><AutomationRouter /></InteractiveAccessGate>}</Route>
               <Route path="/interactives/automation-router/present">{() => <InteractiveAccessGate slug="automation-router"><AutomationRouterPresent /></InteractiveAccessGate>}</Route>
               <Route path="/interactives/automation-router/card/:id">{() => <InteractiveAccessGate slug="automation-router"><AutomationRouterCard /></InteractiveAccessGate>}</Route>

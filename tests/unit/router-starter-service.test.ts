@@ -35,6 +35,11 @@ vi.mock("../../shared/interactives/automation-router/payload", () => ({
 vi.mock("../../server/services/interactives/items-service", () => ({
   getItem: async () => mocks.item,
 }));
+// Usage logging is fire-and-forget infrastructure, not part of these provider tests.
+// Do not instantiate the real session store through this test's mocked database.
+vi.mock("../../server/storage", () => ({
+  storage: { createAiUsageLog: vi.fn().mockResolvedValue(undefined) },
+}));
 
 import { generateStarter } from "../../server/services/interactives/router-starter-service";
 

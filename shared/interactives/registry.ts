@@ -2,6 +2,8 @@
 // assessments. Adding a new interactive means adding an entry here, a payload
 // validator in the server interactive registry, and its page component.
 
+import { content as judgmentContent } from "./judgment-boundary/config";
+
 export interface InteractiveDefinition {
   slug: string;
   name: string;
@@ -18,6 +20,13 @@ export const INTERACTIVES: InteractiveDefinition[] = [
     description:
       "Decide how a Microsoft 365 Copilot automation request should be built. Score four signals and get a route, the reason for it, and what would change the answer.",
     path: "/interactives/automation-router",
+  },
+  {
+    slug: "judgment-boundary",
+    name: judgmentContent.copy.name,
+    shortName: judgmentContent.copy.shortName,
+    description: judgmentContent.copy.description,
+    path: "/finops/judgment-boundary",
   },
 ];
 
