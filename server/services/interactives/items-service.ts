@@ -1,7 +1,7 @@
 // Data access for interactive items. Every query is scoped by user id and
 // interactive slug; there is deliberately no cross-user read path.
 
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../../db";
 import { interactiveItems, type InteractiveItem } from "@shared/schema";
 import { toIsoDate } from "@shared/interactives/automation-router/routing";
@@ -133,6 +133,17 @@ export async function deleteItem(userId: string, slug: string, id: string): Prom
     )
     .returning({ id: interactiveItems.id });
   return rows.length > 0;
+}
+
+/** Delete only the confirmed snapshot, never another user's or a newly added item. */
+export async function clearItems(userId: string, slug: string, ids: string[]): Promise<number> {
+  if (!ids.length) return 0;
+  const rows = await db.delete(interactiveItems).where(and(
+    eq(interactiveItems.userId, userId),
+    eq(interactiveItems.interactiveSlug, slug),
+    inArray(interactiveItems.id, ids),
+  )).returning({ id: interactiveItems.id });
+  return rows.length;
 }
 
 export async function deleteDemoSet(userId: string, slug: string, demoSet: string): Promise<number> {

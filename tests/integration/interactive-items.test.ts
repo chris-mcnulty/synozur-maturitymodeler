@@ -59,6 +59,30 @@ describe('Interactive items API', () => {
     const app = await buildApp(null);
     expect((await request(app).get(`${BASE}/items`)).status).toBe(401);
     expect((await request(app).post(`${BASE}/suggest`).send({ title: 'x' })).status).toBe(401);
+    expect((await request(app).delete(`${BASE}/items`).send({confirm:true,ids:['anything']})).status).toBe(401);
+  });
+
+  it('clears only confirmed requests owned by the caller and preserves newer requests', async () => {
+    const owner = await harness.createUser('user');
+    const other = await harness.createUser('user');
+    const app = await buildApp(owner);
+    const otherApp = await buildApp(other);
+    const first = await request(app).post(`${BASE}/items`).send({title:'Clear snapshot one',payload:payload([2,2,1,2])});
+    const second = await request(app).post(`${BASE}/items`).send({title:'Clear snapshot two',payload:payload([2,2,1,2])});
+    const foreign = await request(otherApp).post(`${BASE}/items`).send({title:'Not my request',payload:payload([2,2,1,2])});
+    const newer = await request(app).post(`${BASE}/items`).send({title:'Created after confirmation opened',payload:payload([2,2,1,2])});
+    for (const response of [first,second,foreign,newer]) expect(response.status).toBe(201);
+    const ids = [first.body.id,second.body.id,foreign.body.id];
+    expect((await request(app).delete(`${BASE}/items`).send({ids})).status).toBe(400);
+    expect((await request(app).delete(`${BASE}/items`).send({confirm:false,ids})).status).toBe(400);
+    expect((await request(app).delete(`${BASE}/items`).send({confirm:true,ids:[]})).status).toBe(400);
+    expect((await request(app).get(`${BASE}/items`)).body).toHaveLength(3);
+    const cleared = await request(app).delete(`${BASE}/items`).send({confirm:true,ids});
+    expect(cleared.status).toBe(200);
+    expect(cleared.body).toEqual({removed:2});
+    expect((await request(app).get(`${BASE}/items`)).body.map((item:any)=>item.id)).toEqual([newer.body.id]);
+    expect((await request(otherApp).get(`${BASE}/items`)).body.map((item:any)=>item.id)).toEqual([foreign.body.id]);
+    expect((await request(app).delete(`${BASE}/items`).send({confirm:true,ids})).body).toEqual({removed:0});
   });
 
   it('404s for an unknown interactive', async () => {

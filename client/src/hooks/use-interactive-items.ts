@@ -223,6 +223,20 @@ export function useInteractiveItems<P = unknown>(slug: string) {
     [signedIn, slug, base, setServerItems],
   );
 
+  const clear = useCallback(async (ids: string[]) => {
+    const confirmed = new Set(ids);
+    if (!signedIn) {
+      const current = readLocal<P>(slug);
+      const kept = current.filter(item => !confirmed.has(item.id));
+      writeLocal(slug, kept);
+      return current.length - kept.length;
+    }
+    const result: { removed: number } = await apiRequest(`${base}/items`, "DELETE", { confirm: true, ids });
+    setServerItems(items => items.filter(item => !confirmed.has(item.id)));
+    await queryClient.invalidateQueries({ queryKey });
+    return result.removed;
+  }, [signedIn, slug, base, setServerItems, queryKey]);
+
   const loadDemoSet = useCallback(
     async (demoSet: string) => {
       const def = interactive.demoSets[demoSet];
@@ -295,6 +309,7 @@ export function useInteractiveItems<P = unknown>(slug: string) {
     bulkCreate,
     update,
     remove,
+    clear,
     loadDemoSet,
     removeDemoSet,
     migrateLocal,

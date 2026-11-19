@@ -56,6 +56,8 @@ export function BacklogView({
   const [importing, setImporting] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [toDelete, setToDelete] = useState<Item | null>(null);
+  const [clearIds, setClearIds] = useState<string[] | null>(null);
+  const [clearing, setClearing] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const items = store.items as Item[];
 
@@ -181,6 +183,41 @@ export function BacklogView({
 
   return (
     <div className="space-y-6">
+      <div className="flex justify-end">
+        <Button variant="outline" disabled={!items.length || clearing || importing}
+          onClick={() => setClearIds(items.map(item => item.id))} data-testid="button-clear-backlog">
+          <Trash2 className="me-2 h-4 w-4" aria-hidden="true" />{t("interactives.ui.clearBacklog")}
+        </Button>
+      </div>
+      <AlertDialog open={clearIds !== null} onOpenChange={open => { if (!open && !clearing) setClearIds(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader className="text-start sm:text-start">
+            <AlertDialogTitle>{t("interactives.ui.clearTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("interactives.ui.clearDetail", { count: clearIds?.length ?? 0 })}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={clearing}>{t("interactives.ui.cancel")}</AlertDialogCancel>
+            <AlertDialogAction disabled={clearing} className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid="button-confirm-clear-backlog" onClick={async event => {
+                event.preventDefault();
+                if (clearing || !clearIds?.length) return;
+                setClearing(true);
+                try {
+                  const count = await store.clear(clearIds);
+                  setClearIds(null);
+                  setFilter("all");
+                  toast({ title: t("interactives.ui.backlogCleared"), description: t("interactives.ui.clearedCount", { count }) });
+                } catch (error) {
+                  toast({ title: t("interactives.ui.clearFailed"), description: apiErrorMessage(error), variant: "destructive" });
+                } finally {
+                  setClearing(false);
+                }
+              }}>
+              {clearing ? t("interactives.ui.clearing") : t("interactives.ui.clearBacklog")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <AlertDialog open={!!toDelete} onOpenChange={(open) => !open && setToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader className="text-start sm:text-start">

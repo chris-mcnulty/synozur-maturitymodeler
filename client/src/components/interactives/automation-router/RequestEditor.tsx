@@ -383,7 +383,8 @@ export function RequestEditor({
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button variant="ghost" aria-label={t("interactives.ui.deleteRequest")} data-testid="button-delete-request">
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    <Trash2 className="me-2 h-4 w-4" aria-hidden="true" />
+                    {t("interactives.ui.deleteRequest")}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>

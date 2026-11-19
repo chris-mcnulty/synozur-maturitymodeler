@@ -7,10 +7,12 @@ import {
   createItems,
   updateItem,
   deleteItem,
+  clearItems,
   deleteDemoSet,
   loadDemoSet,
   InteractiveItemLimitError,
   MAX_BULK_ITEMS,
+  MAX_ITEMS_PER_INTERACTIVE,
 } from "../services/interactives/items-service";
 import { suggestRouterScores, SuggestionFormatError } from "../services/interactives/automation-router-ai";
 import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from "@shared/interactives/csv";
@@ -140,6 +142,18 @@ export function registerInteractiveRoutes(app: Express) {
       res.json(item);
     } catch (error) {
       sendError(res, error, "Failed to update item");
+    }
+  });
+
+  app.delete(`${base}/items`, ensureAuthenticated, resolveInteractive, async (req: InteractiveRequest, res) => {
+    try {
+      const { ids } = z.object({
+        confirm: z.literal(true),
+        ids: z.array(z.string().min(1).max(128)).min(1).max(MAX_ITEMS_PER_INTERACTIVE),
+      }).strict().parse(req.body);
+      res.json({ removed: await clearItems(userId(req), req.interactive!.slug, ids) });
+    } catch (error) {
+      sendError(res, error, "Failed to clear backlog");
     }
   });
 
