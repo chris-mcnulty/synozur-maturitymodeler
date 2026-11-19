@@ -26,6 +26,7 @@ import { ObjectUploader } from "@/components/ObjectUploader";
 import { ProxyAssessmentDialog } from "@/components/admin/ProxyAssessmentDialog";
 import { AssessmentTagSelector, BulkAssessmentTagActions } from "@/components/admin/AssessmentTagSelector";
 import { DataState } from "@/components/DataState";
+import { ModelDirectory, type DirectoryModel } from "@/components/admin/ModelDirectory";
 const GalaxyIntegration = lazy(() =>
   import("@/components/admin/GalaxyIntegration").then((m) => ({ default: m.GalaxyIntegration })),
 );
@@ -3070,14 +3071,14 @@ export default function Admin() {
               <Suspense fallback={<SectionFallback />}>
               {activeSection === 'models' && (
               <div className="space-y-6">
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <h2 className="text-2xl font-bold">Models</h2>
                     <p className="text-sm text-muted-foreground mt-1">
                       Manage assessment models, dimensions, and questions
                     </p>
                   </div>
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-4">
                     <div className="flex items-center gap-2">
                       <Switch
                         id="show-archived"
@@ -3110,236 +3111,52 @@ export default function Admin() {
                 </div>
 
                 {modelsLoading ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {[1, 2, 3].map((i) => (
-                      <Card key={i} className="p-6">
-                        <div className="animate-pulse space-y-4">
-                          <div className="h-4 bg-muted rounded w-3/4"></div>
-                          <div className="h-3 bg-muted rounded w-1/2"></div>
-                          <div className="flex gap-2">
-                            <div className="h-8 bg-muted rounded w-16"></div>
-                            <div className="h-8 bg-muted rounded w-16"></div>
-                          </div>
-                        </div>
-                      </Card>
-                    ))}
-                  </div>
-                ) : models.length === 0 ? (
-                  <Card className="p-12">
-                    <div className="text-center space-y-3">
-                      <Database className="h-12 w-12 mx-auto text-muted-foreground" />
-                      <h3 className="text-lg font-semibold">No models found</h3>
-                      <p className="text-sm text-muted-foreground">
-                        Create your first assessment model to get started
-                      </p>
-                    </div>
-                  </Card>
+                  <div className="space-y-2" aria-label="Loading models">{[0, 1, 2, 3].map((index) => <div key={index} className="h-[4.5rem] animate-pulse rounded-lg border bg-muted/50" />)}</div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {models.map((model) => {
-                      const dimensionCount = model.dimensionCount || 0;
-                      const questionCount = model.questionCount || 0;
-                      const assessmentCount = results.filter((r: AdminResult) => r.modelName === model.name).length;
-
-                      return (
-                        <Card key={model.id} className="p-6 hover-elevate" data-testid={`model-card-${model.id}`}>
-                          <div className="space-y-4">
-                            <div className="space-y-2">
-                              <div className="flex items-start justify-between gap-2">
-                                <div className="flex-1 min-w-0">
-                                  <h3 className="font-semibold text-lg truncate" title={model.name}>
-                                    {model.name}
-                                  </h3>
-                                  <p className="text-sm text-muted-foreground truncate" title={model.slug}>
-                                    /{model.slug}
-                                  </p>
-                                </div>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() => toggleFeatured.mutate({ modelId: model.id, featured: !model.featured })}
-                                  data-testid={`button-toggle-featured-${model.id}`}
-                                  title={model.featured ? "Remove from featured" : "Mark as featured"}
-                                  aria-label={model.featured ? "Remove from featured" : "Mark as featured"}
-                                  aria-pressed={!!model.featured}
-                                  className="flex-shrink-0"
-                                >
-                                  <Star className={`h-4 w-4 ${model.featured ? 'fill-yellow-500 text-yellow-500' : 'text-muted-foreground'}`} />
-                                </Button>
-                              </div>
-
-                              <div className="flex gap-2 flex-wrap">
-                                <Badge 
-                                  variant={model.status === 'published' ? 'default' : model.status === 'archived' ? 'outline' : 'secondary'}
-                                  className={model.status === 'archived' ? 'text-muted-foreground' : ''}
-                                >
-                                  {model.status || 'draft'}
-                                </Badge>
-                                {model.featured && (
-                                  <Badge variant="outline" className="bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20">
-                                    <Star className="h-3 w-3 mr-1 fill-current" />
-                                    Featured
-                                  </Badge>
-                                )}
-                                {model.visibility === 'private' && (
-                                  <Badge variant="outline">
-                                    Private
-                                  </Badge>
-                                )}
-                              </div>
-                            </div>
-
-                            <div className="grid grid-cols-3 gap-3 py-3 border-y">
-                              <div className="text-center">
-                                <div className="text-2xl font-bold">{dimensionCount}</div>
-                                <div className="text-xs text-muted-foreground">Dimensions</div>
-                              </div>
-                              <div className="text-center">
-                                <div className="text-2xl font-bold">{questionCount}</div>
-                                <div className="text-xs text-muted-foreground">Questions</div>
-                              </div>
-                              <div className="text-center">
-                                <div className="text-2xl font-bold">{assessmentCount}</div>
-                                <div className="text-xs text-muted-foreground">Assessments</div>
-                              </div>
-                            </div>
-
-                            <div className="flex gap-2">
-                              <Button
-                                variant="default"
-                                size="sm"
-                                onClick={() => handleEditModel(model)}
-                                data-testid={`button-edit-${model.id}`}
-                                className="flex-1"
-                              >
-                                <Edit className="mr-2 h-3 w-3" />
-                                Edit
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  setImportExportModel(model);
-                                  setIsImportExportOpen(true);
-                                }}
-                                data-testid={`button-import-export-${model.id}`}
-                                className="flex-1"
-                              >
-                                <FileSpreadsheet className="mr-2 h-3 w-3" />
-                                Import/Export
-                              </Button>
-                            </div>
-
-                            <div className="flex gap-1">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => window.open(`/${model.slug}`, '_blank')}
-                                data-testid={`button-view-${model.id}`}
-                                title="View model"
-                                aria-label="View model"
-                              >
-                                <Eye className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => {
-                                  setEditingModelForConfig(model);
-                                  const defaultScale = [
-                                    { id: '1', name: 'Nascent', description: 'Beginning AI journey', minScore: 100, maxScore: 199 },
-                                    { id: '2', name: 'Experimental', description: 'Experimenting with AI', minScore: 200, maxScore: 299 },
-                                    { id: '3', name: 'Operational', description: 'Operational AI processes', minScore: 300, maxScore: 399 },
-                                    { id: '4', name: 'Strategic', description: 'Strategic AI foundations', minScore: 400, maxScore: 449 },
-                                    { id: '5', name: 'Transformational', description: 'Leading AI transformation', minScore: 450, maxScore: 500 },
-                                  ];
-                                  setMaturityScaleLevels(model.maturityScale || defaultScale);
-                                  setIsMaturityScaleDialogOpen(true);
-                                }}
-                                data-testid={`button-maturity-scale-${model.id}`}
-                                title="Edit maturity scale"
-                                aria-label="Edit maturity scale"
-                              >
-                                <BarChart3 className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => exportInterviewGuide(model.id)}
-                                data-testid={`button-export-interview-${model.id}`}
-                                title="Export Interview Guide (Markdown)"
-                                aria-label="Export Interview Guide (Markdown)"
-                              >
-                                <FileText className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => duplicateModel.mutate(model.id)}
-                                disabled={duplicateModel.isPending}
-                                data-testid={`button-duplicate-${model.id}`}
-                                title="Duplicate model"
-                                aria-label="Duplicate model"
-                              >
-                                <Copy className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => {
-                                  const isArchived = model.status === 'archived';
-                                  if (confirm(isArchived 
-                                    ? `Restore "${model.name}" from archive? It will be visible again.`
-                                    : `Archive "${model.name}"? It will be hidden from public view but all data will be preserved.`
-                                  )) {
-                                    archiveModel.mutate({ modelId: model.id, archive: !isArchived });
-                                  }
-                                }}
-                                disabled={archiveModel.isPending}
-                                data-testid={`button-archive-${model.id}`}
-                                title={model.status === 'archived' ? "Restore from archive" : "Archive model"}
-                                aria-label={model.status === 'archived' ? "Restore from archive" : "Archive model"}
-                              >
-                                {model.status === 'archived' 
-                                  ? <ArchiveRestore className="h-4 w-4" />
-                                  : <Archive className="h-4 w-4" />
-                                }
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => {
-                                  setDeleteDataModelId(model.id);
-                                  setDeleteDataModelName(model.name);
-                                  setDeleteDataConfirmation('');
-                                  setIsDeleteDataDialogOpen(true);
-                                }}
-                                data-testid={`button-delete-data-${model.id}`}
-                                title="Delete all assessment data (for testing)"
-                                aria-label="Delete all assessment data (for testing)"
-                              >
-                                <Database className="h-4 w-4 text-destructive" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => {
-                                  if (confirm(`Are you sure you want to delete the model "${model.name}"? This will remove all questions, dimensions, and assessment data permanently.`)) {
-                                    deleteModel.mutate(model.id);
-                                  }
-                                }}
-                                data-testid={`button-delete-${model.id}`}
-                                title="Delete model"
-                                aria-label="Delete model"
-                              >
-                                <Trash className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </div>
-                        </Card>
-                      );
-                    })}
-                  </div>
+                  <ModelDirectory
+                    models={models}
+                    tenants={availableTenants}
+                    actions={{
+                      onEdit: (model) => handleEditModel(model),
+                      onImportExport: (model) => { setImportExportModel(model); setIsImportExportOpen(true); },
+                      onView: (model) => window.open(`/${model.slug}`, "_blank"),
+                      onMaturityScale: (model) => {
+                        setEditingModelForConfig(model);
+                        const defaultScale = [
+                          { id: "1", name: "Nascent", description: "Beginning AI journey", minScore: 100, maxScore: 199 },
+                          { id: "2", name: "Experimental", description: "Experimenting with AI", minScore: 200, maxScore: 299 },
+                          { id: "3", name: "Operational", description: "Operational AI processes", minScore: 300, maxScore: 399 },
+                          { id: "4", name: "Strategic", description: "Strategic AI foundations", minScore: 400, maxScore: 449 },
+                          { id: "5", name: "Transformational", description: "Leading AI transformation", minScore: 450, maxScore: 500 },
+                        ];
+                        setMaturityScaleLevels(model.maturityScale || defaultScale);
+                        setIsMaturityScaleDialogOpen(true);
+                      },
+                      onExportInterview: (model) => exportInterviewGuide(model.id),
+                      onDuplicate: (model) => duplicateModel.mutate(model.id),
+                      onArchive: (model) => {
+                        const isArchived = model.status === "archived";
+                        if (confirm(isArchived
+                          ? `Restore "${model.name}" from archive? It will be visible again.`
+                          : `Archive "${model.name}"? It will be hidden from public view but all data will be preserved.`)) {
+                          archiveModel.mutate({ modelId: model.id, archive: !isArchived });
+                        }
+                      },
+                      onDeleteData: (model) => {
+                        setDeleteDataModelId(model.id);
+                        setDeleteDataModelName(model.name);
+                        setDeleteDataConfirmation("");
+                        setIsDeleteDataDialogOpen(true);
+                      },
+                      onDelete: (model) => {
+                        if (confirm(`Are you sure you want to delete the model "${model.name}"? This will remove all questions, dimensions, and assessment data permanently.`)) deleteModel.mutate(model.id);
+                      },
+                      onToggleFeatured: (model) => toggleFeatured.mutate({ modelId: model.id, featured: !model.featured }),
+                      duplicatePending: duplicateModel.isPending,
+                      archivePending: archiveModel.isPending,
+                      assessmentCount: (model: DirectoryModel) => results.filter((result: AdminResult) => result.modelName === model.name).length,
+                    }}
+                  />
                 )}
               </div>
               )}

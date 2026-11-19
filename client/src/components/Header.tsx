@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Moon, Sun, User, LogOut, HelpCircle, BookOpen, FileText, Ticket, Bot, Mail, MoreVertical, Check, Eye, BarChart3, Languages, Shapes } from "lucide-react";
+import { Moon, Sun, User, LogOut, HelpCircle, BookOpen, FileText, Ticket, Bot, Mail, MoreVertical, Check, Eye, BarChart3, Languages, Shapes, Settings } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { SUPPORTED_LANGUAGES, type SupportedLocale } from "@/lib/i18n";
 import { useAuth } from "@/hooks/use-auth";
@@ -137,8 +137,8 @@ export function Header() {
   return (
     <>
       <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto flex h-16 items-center justify-between gap-2 px-3 sm:px-4">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="container mx-auto flex h-16 min-w-0 items-center justify-between gap-2 px-3 sm:px-4">
+          <div className="flex min-w-0 shrink items-center gap-2 sm:gap-3">
             <SynozurAppSwitcher currentApp="orion" />
             <a
               href={logoLink}
@@ -149,43 +149,28 @@ export function Header() {
               <img
                 src={logoSrc}
                 alt={logoAlt}
-                className="h-8 sm:h-10 w-auto max-w-[100px] sm:max-w-none object-contain"
+                className="h-8 w-auto max-w-[72px] object-contain sm:h-10 sm:max-w-[112px]"
               />
             </a>
             <div className="h-6 w-px bg-border"></div>
-            <Link href="/" className="text-base sm:text-lg font-bold text-foreground hover:text-primary transition-colors">
+            <Link href="/" className="shrink-0 text-base font-bold text-foreground transition-colors hover:text-primary sm:text-lg">
               Orion
             </Link>
           </div>
           
-          <nav className="hidden md:flex items-center space-x-6">
-            <Link href="/" className="text-sm font-medium hover:text-primary transition-colors" data-testid="link-home">
-              Home
+          <nav className="hidden shrink-0 items-center gap-5 lg:flex xl:gap-6" aria-label="Primary navigation">
+            <Link href="/" className="whitespace-nowrap text-sm font-medium transition-colors hover:text-primary" data-testid="link-home">
+              {t("common.navAssessments")}
             </Link>
-            <Link href="/courses" className="text-sm font-medium hover:text-primary transition-colors" data-testid="link-courses">
-              Courses
-            </Link>
-            <Link href="/interactives" className="text-sm font-medium hover:text-primary transition-colors" data-testid="link-interactives">
+            <Link href="/interactives" className="whitespace-nowrap text-sm font-medium transition-colors hover:text-primary" data-testid="link-interactives">
               {t("interactives.navLabel")}
             </Link>
-            {user && (
-              <>
-                {canManageModels(user) && (
-                  <Link href="/admin" className="text-sm font-medium hover:text-primary transition-colors" data-testid="link-admin">
-                    Admin
-                  </Link>
-                )}
-                <Link href="/insights" className="text-sm font-medium hover:text-primary transition-colors" data-testid="link-insights">
-                  Insights
-                </Link>
-                <Link href="/me" className="text-sm font-medium hover:text-primary transition-colors" data-testid="link-profile">
-                  Profile
-                </Link>
-              </>
-            )}
+            <Link href="/courses" className="whitespace-nowrap text-sm font-medium transition-colors hover:text-primary" data-testid="link-courses">
+              {t("common.navCourses")}
+            </Link>
           </nav>
 
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
             {/* Help dropdown - hidden on small screens (collapses into overflow menu) */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -194,7 +179,7 @@ export function Header() {
                   size="icon"
                   aria-label="Help menu"
                   data-testid="button-help-menu"
-                  className="relative hidden sm:inline-flex"
+                  className="relative hidden lg:inline-flex"
                 >
                   <HelpCircle className="h-5 w-5" />
                   {hasUnseenUpdates && (
@@ -208,7 +193,7 @@ export function Header() {
             </DropdownMenu>
 
             {/* Language switcher - hidden on small screens (collapses into overflow menu) */}
-            <div className="hidden sm:inline-flex">
+            <div className="hidden lg:inline-flex">
               <LanguageSwitcher />
             </div>
 
@@ -220,7 +205,7 @@ export function Header() {
                   size="icon"
                   aria-label="Display preferences"
                   data-testid="button-theme-toggle"
-                  className="hover-elevate active-elevate-2 hidden sm:inline-flex"
+                  className="hover-elevate active-elevate-2 hidden lg:inline-flex"
                 >
                   {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
                 </Button>
@@ -230,13 +215,13 @@ export function Header() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* Mobile overflow menu - shown on small screens only */}
+            {/* Compact navigation also serves tablet widths. */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="relative sm:hidden"
+                  className="relative lg:hidden"
                   data-testid="button-mobile-overflow"
                   aria-label="More options"
                 >
@@ -246,7 +231,17 @@ export function Header() {
                   )}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuContent align="end" className="w-60">
+                <DropdownMenuItem asChild>
+                  <Link href="/" data-testid="link-assessments-overflow">{t("common.navAssessments")}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/interactives" data-testid="link-interactives-overflow"><Shapes className="mr-2 h-4 w-4" />{t("interactives.navLabel")}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/courses" data-testid="link-courses-overflow"><BookOpen className="mr-2 h-4 w-4" />{t("common.navCourses")}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 {displayMenuItems}
                 <DropdownMenuSeparator />
                 <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground flex items-center gap-2">
@@ -264,13 +259,6 @@ export function Header() {
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/interactives" data-testid="link-interactives-overflow">
-                    <Shapes className="mr-2 h-4 w-4" />
-                    {t("interactives.navLabel")}
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
                 {helpMenuItems}
               </DropdownMenuContent>
             </DropdownMenu>
@@ -278,40 +266,29 @@ export function Header() {
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="gap-2 px-2 sm:px-3" aria-label="User menu" data-testid="button-user-menu">
+                  <Button variant="ghost" className="max-w-36 gap-2 px-2 sm:max-w-48 sm:px-3" aria-label="User menu" data-testid="button-user-menu">
                     <User className="h-5 w-5" />
-                    <span className="hidden md:inline">{user.name}</span>
+                    <span className="hidden max-w-32 truncate lg:inline">{user.name}</span>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuItem asChild>
-                    <Link href="/me">
+                    <Link href="/me" data-testid="link-profile">
                       <User className="mr-2 h-4 w-4" />
-                      Profile
+                      {t("common.profile")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/courses" data-testid="link-courses-mobile">
-                      <BookOpen className="mr-2 h-4 w-4" />
-                      Courses
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/interactives" data-testid="link-interactives-mobile">
-                      <Shapes className="mr-2 h-4 w-4" />
-                      {t("interactives.navLabel")}
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/insights" data-testid="link-insights-mobile">
+                    <Link href="/insights" data-testid="link-insights">
                       <BarChart3 className="mr-2 h-4 w-4" />
-                      Insights
+                      {t("common.insights")}
                     </Link>
                   </DropdownMenuItem>
                   {canManageModels(user) && (
                     <DropdownMenuItem asChild>
-                      <Link href="/admin" data-testid="link-admin-mobile">
-                        Admin Panel
+                      <Link href="/admin" data-testid="link-admin">
+                        <Settings className="mr-2 h-4 w-4" />
+                        {t("common.admin")}
                       </Link>
                     </DropdownMenuItem>
                   )}

@@ -43,6 +43,8 @@ const resources = {
         admin: "Admin",
         insights: "Insights",
         language: "Language",
+        navAssessments: "Assessments",
+        navCourses: "Courses",
       },
       landing: {
         heroTitle: "Digital Transformation Maturity Models",
@@ -184,6 +186,8 @@ const resources = {
         admin: "Administración",
         insights: "Análisis",
         language: "Idioma",
+        navAssessments: "Evaluaciones",
+        navCourses: "Cursos",
       },
       landing: {
         heroTitle: "Modelos de Madurez de Transformación Digital",
@@ -329,6 +333,8 @@ const resources = {
         admin: "Administration",
         insights: "Analyses",
         language: "Langue",
+        navAssessments: "Évaluations",
+        navCourses: "Cours",
       },
       landing: {
         heroTitle: "Modèles de maturité de la transformation numérique",
@@ -477,6 +483,8 @@ const resources = {
         admin: "Verwaltung",
         insights: "Analysen",
         language: "Sprache",
+        navAssessments: "Bewertungen",
+        navCourses: "Kurse",
       },
       landing: {
         heroTitle: "Reifegradmodelle für die digitale Transformation",
@@ -624,6 +632,8 @@ const resources = {
         admin: "الإدارة",
         insights: "التحليلات",
         language: "اللغة",
+        navAssessments: "التقييمات",
+        navCourses: "الدورات",
       },
       landing: {
         heroTitle: "نماذج نضج التحول الرقمي",
