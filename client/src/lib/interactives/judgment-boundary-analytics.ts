@@ -1,7 +1,15 @@
 import { content } from "@shared/interactives/judgment-boundary/config";
+import { trackActivity } from "@/lib/first-party-analytics";
 type Event = "jb_started"|"jb_step_completed"|"jb_completed"|"jb_pdf_downloaded"|"jb_share_copied"|"jb_cta_clicked"|"jb_email_submitted";
 /** Never send the URL (including fragment), raw input, contact details or custom labels. */
 export function trackJudgment(event: Event, data?: {step?: string; cta?: string}): void {
+  const activity = {
+    jb_started: "interactive_started",
+    jb_completed: "interactive_completed",
+    jb_share_copied: "interactive_shared",
+    jb_pdf_downloaded: "interactive_exported",
+  } as const;
+  if (event in activity) trackActivity(activity[event as keyof typeof activity], "judgment-boundary");
   try {
     type Payload = Record<string,unknown>;
     const tracker = (window as unknown as {umami?:{track:(payload:(base:Payload)=>Payload)=>unknown}}).umami;

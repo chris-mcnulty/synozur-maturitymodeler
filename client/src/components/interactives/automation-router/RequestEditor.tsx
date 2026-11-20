@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { trackActivity } from "@/lib/first-party-analytics";
 import { Link } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouterTranslation } from "@/lib/interactives/use-router-translation";
@@ -94,6 +95,9 @@ export function RequestEditor({
   const [draft, setDraft] = useState<Draft>(baseline);
   const [pending, setPending] = useState<PendingSuggestions>({ scores: {} });
   const [saving, setSaving] = useState(false);
+  const activityStarted = useRef(false);
+  const activityScored = useRef(false);
+  const activityCompleted = useRef(false);
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline);
   const result = useMemo(() => routeRequest(toRouterInput(draft.payload), toIsoDate(new Date()), translate), [draft.payload, t, i18n.resolvedLanguage]);
@@ -102,6 +106,11 @@ export function RequestEditor({
     result.revisitDate && item?.payload.result?.revisitDate ? { ...result, revisitDate: item.payload.result.revisitDate } : result;
   const pendingCount =
     Object.keys(pending.scores).length + (pending.consequentialDecision ? 1 : 0) + (pending.namedOwner ? 1 : 0);
+  useEffect(() => {
+    if (item?.demoSet || !activityStarted.current || activityCompleted.current || result.status !== "complete") return;
+    activityCompleted.current = true;
+    trackActivity("interactive_completed", "automation-router");
+  }, [result.status, draft.payload, item?.demoSet]);
 
   const { data: aiStatus } = useQuery<{ available: boolean }>({
     queryKey: ["/api/interactives/automation-router/ai-status"],
@@ -128,9 +137,19 @@ export function RequestEditor({
     onError: (err) => toast({ title: t("interactives.ui.noSuggestions"), description: apiErrorMessage(err), variant: "destructive" }),
   });
 
-  const setPayload = (fn: (p: RouterPayload) => RouterPayload) => setDraft((d) => ({ ...d, payload: fn(d.payload) }));
+  const setPayload = (fn: (p: RouterPayload) => RouterPayload) => {
+    if (!item?.demoSet && !activityStarted.current) {
+      activityStarted.current = true;
+      trackActivity("interactive_started", "automation-router");
+    }
+    setDraft((d) => ({ ...d, payload: fn(d.payload) }));
+  };
 
   const setScore = (key: SignalKey, score: Score) => {
+    if (!item?.demoSet && !activityScored.current) {
+      activityScored.current = true;
+      trackActivity("router_score_changed", "automation-router");
+    }
     setPayload((p) => ({ ...p, scores: { ...p.scores, [key]: score } }));
     setPending((s) => {
       const { [key]: _dropped, ...rest } = s.scores;
@@ -154,12 +173,14 @@ export function RequestEditor({
     try {
       if (item) {
         await store.update(item.id, { title, description: draft.description, payload: draft.payload });
+        if (!signedIn && !item.demoSet) trackActivity("router_local_saved", "automation-router");
         const saved = { ...draft, title };
         setDraft(saved);
         setBaseline(saved);
         toast({ title: t("interactives.router.saved") });
       } else {
         const created = await store.create({ title, description: draft.description, payload: draft.payload });
+        if (!signedIn) trackActivity("router_local_saved", "automation-router");
         toast({
           title: t("interactives.router.saved"),
           description: signedIn ? undefined : t("interactives.ui.localSaved"),

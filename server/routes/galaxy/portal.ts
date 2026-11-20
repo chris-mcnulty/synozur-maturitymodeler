@@ -14,6 +14,8 @@ import {
   courseTenants,
 } from '@shared/schema';
 import { ensureGlobalAdmin } from '../../auth';
+import { getTrafficActivity } from '../../services/traffic-reporting';
+import { trafficSection } from '@shared/traffic';
 
 const PREFIX = '/api/galaxy/v1/portal';
 
@@ -220,10 +222,12 @@ export function registerGalaxyPortalRoutes(app: Express) {
       : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
     const toDate = req.query.to ? new Date(req.query.to as string) : new Date();
 
-    if (isNaN(+fromDate) || isNaN(+toDate)) {
+    if (isNaN(+fromDate) || isNaN(+toDate) || +fromDate > +toDate) {
       return res.status(400).json({ error: 'invalid_date_range' });
     }
+    res.setHeader("Cache-Control", "private, no-store");
 
+    try {
     const rows = await db
       .select()
       .from(trafficVisits)
@@ -235,9 +239,12 @@ export function registerGalaxyPortalRoutes(app: Express) {
     const byCountry: Record<string, number> = {};
     const byDevice: Record<string, number> = {};
     const byBrowser: Record<string, number> = {};
+    const bySection: Record<string, number> = {};
 
     for (const v of rows) {
       byPage[v.page] = (byPage[v.page] || 0) + 1;
+      const section = trafficSection(v.page);
+      bySection[section] = (bySection[section] || 0) + 1;
       const d = v.visitedAt.toISOString().slice(0, 10);
       byDate[d] = (byDate[d] || 0) + 1;
       if (v.country) byCountry[v.country] = (byCountry[v.country] || 0) + 1;
@@ -252,6 +259,10 @@ export function registerGalaxyPortalRoutes(app: Express) {
 
     res.json({
       data: {
+        reportingVersion: 2,
+        // Preserve legacy inclusive from/to and UTC daily visit buckets.
+        activity: await getTrafficActivity(fromDate, new Date(+toDate + 1)),
+        bySection: toArr(bySection, 'section'),
         totalVisits: rows.length,
         from: fromDate.toISOString(),
         to: toDate.toISOString(),
@@ -264,6 +275,10 @@ export function registerGalaxyPortalRoutes(app: Express) {
         byBrowser: toArr(byBrowser, 'browser'),
       },
     });
+    } catch {
+      console.error("[galaxy-portal] Traffic report failed");
+      res.status(500).json({ error: "traffic_report_failed" });
+    }
   });
 }
 

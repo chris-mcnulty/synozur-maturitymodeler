@@ -1194,6 +1194,17 @@ export const insertTrafficVisitSchema = createInsertSchema(trafficVisits).omit({
 export type TrafficVisit = typeof trafficVisits.$inferSelect;
 export type InsertTrafficVisit = z.infer<typeof insertTrafficVisitSchema>;
 
+// Anonymous, allowlisted browser actions only. No user IDs, IPs, URLs or free-form properties.
+export const trafficEvents = pgTable("traffic_events", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  event: text("event").notNull(),
+  resourceId: text("resource_id").notNull(),
+  occurredAt: timestamp("occurred_at").defaultNow().notNull(),
+}, table => ({
+  occurredIdx: index("idx_traffic_events_occurred").on(table.occurredAt),
+  eventIdx: index("idx_traffic_events_event").on(table.event),
+}));
+
 // SSO Auth States table for production-ready session management
 export const ssoAuthStates = pgTable("sso_auth_states", {
   state: varchar("state").primaryKey(), // The OAuth state parameter (UUID)

@@ -1,4 +1,7 @@
 import type { Express } from "express";
+import { TRAFFIC_PAGE_LABELS, safeReferrerOrigin } from "@shared/traffic";
+import { allowTrafficRequest, registerTrafficActivityRoutes } from "./traffic-activity-routes";
+import { parseTrafficDates } from "../services/traffic-reporting";
   import { storage } from "../storage";
   import { db } from "../db";
   import { eq, inArray, desc, gte, lt, and, sql, isNotNull, isNull, or, notInArray } from "drizzle-orm";
@@ -274,11 +277,12 @@ export function registerAdminRoutes(app: Express) {
   // Export assessment results
 
   app.post("/api/traffic/track", async (req, res) => {
+    if (!allowTrafficRequest(req, res)) return;
     try {
       const { page, referrer } = req.body;
       
       // Validate page
-      const validPages = ['homepage', 'signup', 'login'];
+      const validPages = Object.keys(TRAFFIC_PAGE_LABELS);
       if (!page || !validPages.includes(page)) {
         return res.status(400).json({ error: "Invalid page" });
       }
@@ -346,36 +350,31 @@ export function registerAdminRoutes(app: Express) {
         browser,
         browserVersion,
         os,
-        referrer: referrer || null,
+        referrer: safeReferrerOrigin(referrer),
         ipHash,
       });
       
       res.json({ success: true });
     } catch (error) {
       console.error("Traffic tracking error:", error);
-      // Don't expose errors to client, just return success
-      res.json({ success: true });
+      res.status(503).json({ error: "Traffic recording unavailable" });
     }
   });
   
   // Get traffic analytics data (admin only)
+  registerTrafficActivityRoutes(app);
 
   app.get("/api/traffic", ensureAnyAdmin, async (req, res) => {
     try {
       const { dateFrom, dateTo, page, country, deviceType, browser } = req.query;
+      res.setHeader("Cache-Control", "private, no-store");
+      const dates = parseTrafficDates(dateFrom, dateTo);
+      if (!dates) return res.status(400).json({ error: "Invalid date range" });
       
       // Build conditions array
       const conditions = [];
       
-      if (dateFrom) {
-        conditions.push(gte(schema.trafficVisits.visitedAt, new Date(dateFrom as string)));
-      }
-      if (dateTo) {
-        // Add 1 day to include the end date
-        const endDate = new Date(dateTo as string);
-        endDate.setDate(endDate.getDate() + 1);
-        conditions.push(lt(schema.trafficVisits.visitedAt, endDate));
-      }
+      conditions.push(gte(schema.trafficVisits.visitedAt, dates.from), lt(schema.trafficVisits.visitedAt, dates.until));
       if (page && page !== 'all') {
         conditions.push(eq(schema.trafficVisits.page, page as string));
       }
@@ -467,6 +466,7 @@ export function registerAdminRoutes(app: Express) {
         filterOptions: {
           countries: uniqueCountries,
           browsers: uniqueBrowsers,
+          pages: Object.keys(TRAFFIC_PAGE_LABELS),
         },
         visits: visits.slice(0, 100), // Return first 100 for detail view
       });
@@ -481,18 +481,13 @@ export function registerAdminRoutes(app: Express) {
   app.get("/api/traffic/export", ensureAnyAdmin, async (req, res) => {
     try {
       const { dateFrom, dateTo, page, country, deviceType, browser } = req.query;
+      const dates = parseTrafficDates(dateFrom, dateTo);
+      if (!dates) return res.status(400).json({ error: "Invalid date range" });
       
       // Build conditions array
       const conditions = [];
       
-      if (dateFrom) {
-        conditions.push(gte(schema.trafficVisits.visitedAt, new Date(dateFrom as string)));
-      }
-      if (dateTo) {
-        const endDate = new Date(dateTo as string);
-        endDate.setDate(endDate.getDate() + 1);
-        conditions.push(lt(schema.trafficVisits.visitedAt, endDate));
-      }
+      conditions.push(gte(schema.trafficVisits.visitedAt, dates.from), lt(schema.trafficVisits.visitedAt, dates.until));
       if (page && page !== 'all') {
         conditions.push(eq(schema.trafficVisits.page, page as string));
       }

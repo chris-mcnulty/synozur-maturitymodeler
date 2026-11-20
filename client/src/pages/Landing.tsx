@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
@@ -109,14 +108,6 @@ function ModelCard({
 export default function Landing() {
   usePageTitle("Digital Transformation Assessments");
   const { t } = useTranslation();
-  useEffect(() => {
-    fetch('/api/traffic/track', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ page: 'homepage', referrer: document.referrer }),
-    }).catch(() => {});
-  }, []);
-
   const [, setLocation] = useLocation();
 
   const { data: currentUser, isLoading: isUserLoading } = useQuery<{ id: string; tenantId?: string | null } | null>({

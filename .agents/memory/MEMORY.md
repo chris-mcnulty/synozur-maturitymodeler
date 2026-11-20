@@ -23,3 +23,4 @@
 - [Starter latency observations](starter-latency-observations.md) — keep mocked-provider timing out of real admin history; distinguish local optimizations from provider latency variation.
 - [Judgment Boundary privacy](judgment-boundary-privacy.md) — public results; sign-in to save/share/export; disclose terms and marketing email use; isolate shared answers from trackers.
 - [Shared database tests](shared-database-tests.md) — suites changing global interactive policies must not race tests relying on those policies; use sequential execution or isolated databases.
+- [Traffic reporting contract](traffic-reporting-contract.md) — share first-party aggregates with central reporting; distinguish retained records from browser events and never call either unique users.

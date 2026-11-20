@@ -569,6 +569,11 @@ export function GalaxyIntegration() {
                 Models, courses, and results require <code>?domain=</code>. Traffic is app-wide; no domain needed.
                 Domain must be in the key's allowed-domains list (or the list can be empty to allow any).
               </p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Traffic reporting version 2 preserves existing totals and adds <code>bySection</code> and
+                <code> activity</code> breakdowns for assessments, academies, training, and interactives.
+                Your central reporting app pulls this feed; it must display the new fields separately from page views.
+              </p>
             </CardContent>
           </Card>
         </TabsContent>

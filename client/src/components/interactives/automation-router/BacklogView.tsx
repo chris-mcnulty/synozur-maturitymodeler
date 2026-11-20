@@ -22,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { apiErrorMessage } from "@/lib/interactives/errors";
 import { downloadCsv } from "@/lib/interactives/download";
+import { trackActivity } from "@/lib/first-party-analytics";
 import type { InteractiveItemRecord, InteractiveItemsStore } from "@/hooks/use-interactive-items";
 import { parseLines, parseTitledCsv, type ImportIssue } from "@shared/interactives/csv";
 import {
@@ -173,6 +174,7 @@ export function BacklogView({
       ];
     });
     downloadCsv(`automation-router-backlog-${new Date().toISOString().slice(0, 10)}.csv`, header, rows);
+    trackActivity("interactive_exported", "automation-router");
   };
 
   const filterOptions: { value: Filter; label: string }[] = [
