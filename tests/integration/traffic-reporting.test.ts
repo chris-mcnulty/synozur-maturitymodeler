@@ -107,12 +107,46 @@ describe("first-party traffic and central reporting", () => {
     const response = await request(app()).get("/api/galaxy/v1/portal/traffic?from=2095-07-02T07:00:00Z&to=2095-07-03T06:59:59.999Z").set("Authorization",`ApiKey ${key}`);
     expect(response.status).toBe(200);
     expect(response.body.data.totalVisits).toBe(5);
-    expect(response.body.data.reportingVersion).toBe(2);
+    expect(response.body.data.reportingVersion).toBe(3);
     for (const field of ["from","to","byPage","byDate","byCountry","byDevice","byBrowser"]) expect(response.body.data).toHaveProperty(field);
     expect(response.body.data.bySection).toContainEqual({section:"interactives",count:1});
     const adminResult = await request(app(admin)).get("/api/traffic/activity?dateFrom=2095-07-02&dateTo=2095-07-02");
     expect(response.body.data.activity).toEqual(adminResult.body);
     expect(JSON.stringify(response.body)).not.toContain(admin.email);
+  });
+  it("returns replacement snapshots with inclusive UTC bounds and honest metric availability", async () => {
+    const start = new Date("2096-01-02T00:00:00.000Z");
+    const end = new Date("2096-01-03T00:00:00.000Z");
+    for (const time of [+start - 1, +start, +end, +end + 1]) {
+      const [row] = await db.insert(schema.trafficVisits)
+        .values({page:"course",visitedAt:new Date(time)}).returning();
+      visitIds.push(row.id);
+    }
+    const url = `/api/galaxy/v1/portal/traffic?from=${start.toISOString()}&to=${end.toISOString()}`;
+    const first = (await request(app()).get(url).set("X-Galaxy-Key",key)).body.data;
+    const repeat = (await request(app()).get(url).set("X-Galaxy-Key",key)).body.data;
+    expect(first.totalVisits).toBe(2);
+    expect(repeat.totalVisits).toBe(2);
+    expect(first.snapshot.mode).toBe("replacement");
+    expect(first.snapshot.key).toBe(repeat.snapshot.key);
+    expect(first.reporting.timezone).toBe("UTC");
+    expect(first.reporting.activityTimezone).toBe("America/Los_Angeles");
+    expect(first.metrics.pageviews).toMatchObject({available:true,value:2});
+    expect(first.metrics.uniqueVisitors).toMatchObject({available:false,value:null});
+    expect(first.metrics.sessions).toMatchObject({available:false,value:null});
+    expect(first.metrics.averageDurationSeconds).toMatchObject({available:false,value:null});
+    for (const field of ["byPage","byDate","byCountry","byDevice","byBrowser","bySection"]) {
+      expect(first[field].reduce((sum:number,row:any) => sum + row.count,0)).toBe(2);
+    }
+    expect(first.byCountry).toEqual([{country:"unknown",count:2}]);
+    expect(first.byDate).toEqual([{date:"2096-01-02",count:1},{date:"2096-01-03",count:1}]);
+    expect(first.activity.totalEvents).toBe(0);
+    expect(first.coverage.byPage.find((row:any) => row.page === "course")).toBeTruthy();
+    const empty = (await request(app()).get("/api/galaxy/v1/portal/traffic?from=2097-01-01&to=2097-01-02")
+      .set("X-Galaxy-Key",key)).body.data;
+    expect(empty.totalVisits).toBe(0);
+    expect(empty.metrics.pageviews.value).toBe(0);
+    expect(empty.metrics.uniqueVisitors.value).toBeNull();
   });
   it("rejects invalid/reversed reporting dates", async () => {
     expect((await request(app(admin)).get("/api/traffic?dateFrom=bad")).status).toBe(400);

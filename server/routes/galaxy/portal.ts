@@ -15,7 +15,7 @@ import {
 } from '@shared/schema';
 import { ensureGlobalAdmin } from '../../auth';
 import { getTrafficActivity } from '../../services/traffic-reporting';
-import { trafficSection } from '@shared/traffic';
+import { buildTrafficSnapshot } from '../../services/traffic-snapshot';
 
 const PREFIX = '/api/galaxy/v1/portal';
 
@@ -228,53 +228,21 @@ export function registerGalaxyPortalRoutes(app: Express) {
     res.setHeader("Cache-Control", "private, no-store");
 
     try {
-    const rows = await db
-      .select()
-      .from(trafficVisits)
-      .where(and(gte(trafficVisits.visitedAt, fromDate), lte(trafficVisits.visitedAt, toDate)))
-      .orderBy(desc(trafficVisits.visitedAt));
-
-    const byPage: Record<string, number> = {};
-    const byDate: Record<string, number> = {};
-    const byCountry: Record<string, number> = {};
-    const byDevice: Record<string, number> = {};
-    const byBrowser: Record<string, number> = {};
-    const bySection: Record<string, number> = {};
-
-    for (const v of rows) {
-      byPage[v.page] = (byPage[v.page] || 0) + 1;
-      const section = trafficSection(v.page);
-      bySection[section] = (bySection[section] || 0) + 1;
-      const d = v.visitedAt.toISOString().slice(0, 10);
-      byDate[d] = (byDate[d] || 0) + 1;
-      if (v.country) byCountry[v.country] = (byCountry[v.country] || 0) + 1;
-      if (v.deviceType) byDevice[v.deviceType] = (byDevice[v.deviceType] || 0) + 1;
-      if (v.browser) byBrowser[v.browser] = (byBrowser[v.browser] || 0) + 1;
-    }
-
-    const toArr = (rec: Record<string, number>, key: string) =>
-      Object.entries(rec)
-        .map(([k, count]) => ({ [key]: k, count }))
-        .sort((a, b) => b.count - a.count);
-
-    res.json({
-      data: {
-        reportingVersion: 2,
-        // Preserve legacy inclusive from/to and UTC daily visit buckets.
-        activity: await getTrafficActivity(fromDate, new Date(+toDate + 1)),
-        bySection: toArr(bySection, 'section'),
-        totalVisits: rows.length,
-        from: fromDate.toISOString(),
-        to: toDate.toISOString(),
-        byPage: toArr(byPage, 'page'),
-        byDate: Object.entries(byDate)
-          .map(([date, count]) => ({ date, count }))
-          .sort((a, b) => a.date.localeCompare(b.date)),
-        byCountry: toArr(byCountry, 'country'),
-        byDevice: toArr(byDevice, 'device'),
-        byBrowser: toArr(byBrowser, 'browser'),
-      },
-    });
+      const [rows, coverage, activity] = await Promise.all([
+        db.select({
+          page: trafficVisits.page, visitedAt: trafficVisits.visitedAt,
+          country: trafficVisits.country, deviceType: trafficVisits.deviceType,
+          browser: trafficVisits.browser,
+        }).from(trafficVisits)
+          .where(and(gte(trafficVisits.visitedAt, fromDate), lte(trafficVisits.visitedAt, toDate))),
+        db.select({
+          page: trafficVisits.page,
+          firstObservedAt: sql<string>`to_char(min(${trafficVisits.visitedAt}), 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`,
+          lastObservedAt: sql<string>`to_char(max(${trafficVisits.visitedAt}), 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`,
+        }).from(trafficVisits).groupBy(trafficVisits.page).orderBy(trafficVisits.page),
+        getTrafficActivity(fromDate, new Date(+toDate + 1)),
+      ]);
+      res.json({ data: { ...buildTrafficSnapshot(rows, fromDate, toDate, coverage), activity } });
     } catch {
       console.error("[galaxy-portal] Traffic report failed");
       res.status(500).json({ error: "traffic_report_failed" });
