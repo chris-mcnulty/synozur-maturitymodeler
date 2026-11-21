@@ -1,6 +1,6 @@
 /** Remove third-party form/marketing collection on this consent-only decision tool. */
 export function isJudgmentBoundaryPage(rawUrl: string): boolean {
-  return rawUrl.split("?")[0] === "/finops/judgment-boundary";
+  return rawUrl.split(/[?#]/, 1)[0].replace(/\/$/, "") === "/finops/judgment-boundary";
 }
 export function applyJudgmentBoundaryPrivacy(html: string, rawUrl: string): string {
   if (!isJudgmentBoundaryPage(rawUrl)) return html;

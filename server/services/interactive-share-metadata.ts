@@ -1,51 +1,36 @@
 // Public tool metadata only. Never derive previews from saved requests, query
 // strings, signed-in users or generated starters.
-const origin = "https://models.synozur.com";
+import { defaultPublicDescriptions, interactivePublicBody, type PublicInteractive } from "./interactive-public-content";
+import { applyPublicPageDocument } from "./public-page-document";
+
 const routerPath = "/interactives/automation-router";
 const title = "Prompt, Cowork Task, Skill—or Agent? | Orion Automation Router";
 const description = "Find the right approach for your automation idea. Get your route free, then sign in for a personalized build starter.";
-const image = `${origin}/social/automation-router-v1.png`;
 const imageAlt = "Orion Automation Router: choose Prompt, Cowork Task, Skill or Agent, with a separate governance Stop check.";
 
 export function hasInteractiveShareMetadata(url: string): boolean {
-  return url.split("?")[0].replace(/\/$/, "") === routerPath;
-}
-
-function escapeAttribute(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const path = url.split(/[?#]/, 1)[0].replace(/\/$/, "");
+  return ["/interactives", routerPath, "/finops/judgment-boundary"].includes(path);
 }
 
 /** Decorate the actual SPA document for visitors and non-JavaScript crawlers alike. */
-export function applyInteractiveShareMetadata(html: string, url: string): string {
+export function applyInteractiveShareMetadata(html: string, url: string, tools: PublicInteractive[] = defaultPublicDescriptions): string {
   if (!hasInteractiveShareMetadata(url)) return html;
-  const canonical = `${origin}${routerPath}`;
-  let result = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`);
-  const tags: Array<[string, string, string]> = [
-    ["name", "description", description],
-    ["property", "og:type", "website"],
-    ["property", "og:url", canonical],
-    ["property", "og:site_name", "Orion by Synozur"],
-    ["property", "og:title", title],
-    ["property", "og:description", description],
-    ["property", "og:image", image],
-    ["property", "og:image:secure_url", image],
-    ["property", "og:image:type", "image/png"],
-    ["property", "og:image:width", "1200"],
-    ["property", "og:image:height", "630"],
-    ["property", "og:image:alt", imageAlt],
-    ["name", "twitter:card", "summary_large_image"],
-    ["name", "twitter:url", canonical],
-    ["name", "twitter:title", title],
-    ["name", "twitter:description", description],
-    ["name", "twitter:image", image],
-    ["name", "twitter:image:alt", imageAlt],
-  ];
-  for (const [attribute, key, value] of tags) {
-    const existing = new RegExp(`<meta\\b(?=[^>]*\\b${attribute}=["']${key}["'])[^>]*>`, "gi");
-    result = result.replace(existing, "");
-    result = result.replace(/<\/head>/i, `    <meta ${attribute}="${key}" content="${escapeAttribute(value)}" />\n  </head>`);
-  }
-  result = result.replace(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/gi, "");
-  return result.replace(/<\/head>/i, `    <link rel="canonical" href="${canonical}" />\n  </head>`);
+  const path = url.split(/[?#]/, 1)[0].replace(/\/$/, "");
+  const tool = tools.find(entry => entry.path === path);
+  const unavailable = path !== "/interactives" && !tool;
+  const isRouter = path === routerPath && !unavailable;
+  const pageTitle = unavailable ? "Interactive unavailable | Orion"
+    : path === "/interactives" ? "AI Decision Tools and Interactives | Orion by Synozur"
+    : isRouter && tool?.title === "Automation Router" ? title : `${tool!.title} | Orion by Synozur`;
+  const pageDescription = unavailable ? "Browse the public decision tools in Orion Interactives."
+    : path === "/interactives" ? "Explore Orion decision tools for responsible AI, Microsoft 365 automation and business ownership. Find a practical next step."
+    : isRouter ? `${tool!.description} ${description}` : tool!.description;
+  // Real initial body content, not noscript-only text or user-agent-specific cloaking.
+  // createRoot replaces this overview with the existing app when JavaScript starts.
+  return applyPublicPageDocument(html, {
+    path, title: pageTitle, description: pageDescription, indexable: !unavailable,
+    body: interactivePublicBody(path, tools),
+    image: isRouter ? {path: "/social/automation-router-v1.png",type:"image/png",width:1200,height:630,alt:imageAlt} : undefined,
+  });
 }

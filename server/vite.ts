@@ -5,7 +5,9 @@ import { createServer as createViteServer, createLogger } from "vite";
 import { type Server } from "http";
 import viteConfig from "../vite.config";
 import { nanoid } from "nanoid";
-import { applyInteractiveShareMetadata, hasInteractiveShareMetadata } from "./services/interactive-share-metadata";
+import { hasInteractiveShareMetadata } from "./services/interactive-share-metadata";
+import { publicInteractiveDocument } from "./services/public-interactive-document";
+import { publicCatalogDocument, publicCatalogTarget } from "./services/public-catalog-document";
 import { applyJudgmentBoundaryPrivacy, isJudgmentBoundaryPage } from "./services/judgment-boundary-page";
 
 const viteLogger = createLogger();
@@ -56,7 +58,9 @@ export async function setupVite(app: Express, server: Server) {
 
       // always reload the index.html file from disk incase it changes
       let template = await fs.promises.readFile(clientTemplate, "utf-8");
-      template = applyInteractiveShareMetadata(template, url);
+      template = await publicInteractiveDocument(template, url);
+      template = await publicCatalogDocument(template, url);
+      if (hasInteractiveShareMetadata(url) || publicCatalogTarget(url)) res.setHeader("Cache-Control", "private, no-store");
       template = applyJudgmentBoundaryPrivacy(template, url);
       template = template.replace(
         `src="/src/main.tsx"`,
@@ -80,18 +84,20 @@ export function serveStatic(app: Express) {
     );
   }
 
-  app.use(express.static(distPath));
+  // Let "/" reach the same public-directory renderer used in development.
+  app.use(express.static(distPath, { index: false }));
 
   // fall through to index.html if the file doesn't exist
   app.use("*", async (req, res, next) => {
     const indexPath = path.resolve(distPath, "index.html");
-    if (!hasInteractiveShareMetadata(req.originalUrl) && !isJudgmentBoundaryPage(req.originalUrl)) {
+    if (!hasInteractiveShareMetadata(req.originalUrl) && !isJudgmentBoundaryPage(req.originalUrl) && !publicCatalogTarget(req.originalUrl)) {
       return res.sendFile(indexPath);
     }
     try {
       const template = await fs.promises.readFile(indexPath, "utf-8");
+      res.setHeader("Cache-Control", "private, no-store");
       res.type("html").send(applyJudgmentBoundaryPrivacy(
-        applyInteractiveShareMetadata(template, req.originalUrl),req.originalUrl));
+        await publicCatalogDocument(await publicInteractiveDocument(template, req.originalUrl),req.originalUrl),req.originalUrl));
     } catch (error) {
       next(error);
     }

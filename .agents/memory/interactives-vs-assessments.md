@@ -67,6 +67,19 @@ Social-sharing previews promote the public interactive, never a user's saved req
 
 **How to apply:** keep metadata tool-specific and independent of account state or request parameters, and deliver it in the initial HTML rather than depending on client-side JavaScript.
 
+Public catalog and interactive introductions must also be readable without JavaScript; sharing
+metadata alone does not make the tool understandable to web readers.
+
+**Why:** an external reader could fetch the Router but received no body text, and
+the Interactives index exposed only the generic assessment description.
+
+**How to apply:** serve honest public overviews using the actual tool vocabulary
+and rules, with anonymous catalog availability checks. Apply the same principle
+to published public assessment, course and academy descriptions, not their
+questions, lesson content or learner records. Keep saved work and shared answer
+payloads out of the initial HTML. Do not make private items public merely to
+improve crawlability.
+
 Keep stored routing output language-independent (canonical English) and localize explanations from the original inputs when displaying them. Never translate user-authored request text; only untouched built-in examples may be localized.
 
 **Why:** users can switch languages after saving, including for requests saved before localization existed. Changing language must not rewrite their saved work or restart a saved revisit period.
