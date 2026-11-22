@@ -1,5 +1,7 @@
 # Orion and Synozur central reporting
 
+**Documentation release:** Orion 3.3 · November 21, 2026. The API reporting contract remains version 3 under the existing Galaxy v1 endpoint. This document describes the implementation, not confirmation of the currently published build or Synozur Web consumer adoption.
+
 Orion's Admin → Traffic and the Galaxy portal traffic feed use the same first-party
 visit records and shared activity aggregation. This does not require Google
 Analytics or another tracking service.

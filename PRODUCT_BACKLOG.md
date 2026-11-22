@@ -1,6 +1,6 @@
 # Orion Platform Master Backlog
 
-**Last Updated:** September 3, 2026 (Version 3.2 status reconciliation)
+**Last Updated:** November 21, 2026 (Version 3.3 documentation reconciliation)
 
 > **Note:** This is the single source of truth for all Orion feature proposals, implementation plans, UX enhancements, known issues, and technical decisions. All coding agents should reference this document for backlog-related questions.
 
@@ -27,7 +27,21 @@
 
 ## EXECUTIVE SUMMARY & PRIORITY SEQUENCE
 
-### Current Status Assessment (Version 3.2 — September 2026)
+### Current Status Assessment (Version 3.3 — November 2026)
+
+The additions below are implemented in the workspace; production publication and adoption by external consumers are not implied.
+
+| Recent delivery | Status | Remaining work |
+|-----------------|--------|----------------|
+| Public initial HTML | Implemented | Publish and verify live introductions for assessments, courses, academies and interactives |
+| Public discovery metadata | Implemented | Search-engine indexing is not guaranteed; sitemap/robots improvements remain planned |
+| Automation Router | Implemented | Preserve shared administrator-managed grounding; backlog CSV score/governance round-trip remains planned |
+| Router build starters | Implemented | Busy-period responsiveness verification and latency monitoring remain planned |
+| Who Decides? | Implemented | Resolve the unverified worksheet destination before marketing launch; see `docs/judgment-boundary.md` |
+| Compact directories and navigation | Implemented | Continue using existing role and audience restrictions |
+| Central traffic contract v3 | Implemented | Publish/verify Orion and separately confirm Synozur Web's consumer and labels |
+
+Public introductions contain no assessment questions, lesson content, grading keys, learner records or private results. Only published public catalog entries and anonymously available interactives are included. JavaScript is still needed to complete the tools.
 
 | Item | Status | Notes |
 |------|--------|-------|
@@ -47,7 +61,7 @@
 | **SSO Profile Completion** | Complete | Required profile fields for new SSO users |
 | **Multi-Tenant Architecture** | ~85% | Isolation, branding, verified-domain mapping, SSO, and tenant administration shipped; custom hostnames and full entitlement gating remain |
 | **Data Import** | Complete | Anonymized assessment data with validation and batch tracking |
-| **Traffic Analytics** | Complete | Visit tracking, engagement metrics, CSV export |
+| **Traffic Analytics** | Implemented | Recorded pageviews and separate activity; UTC replacement-snapshot portal feed. Unique visitors, measured sessions and duration unavailable |
 | **Cross-Model Insights** | Complete | Personal and tenant trends, comparisons, AI narrative, PDF export |
 | **Type/Propensity Assessments** | Complete | Archetype authoring, scoring, tie handling, results, imagery, population insights |
 | **Learning Courses** | Complete (MVP+) | Catalog, authoring, progress, quizzes, attestations, certificates, recommendations, SCORM |
@@ -556,6 +570,16 @@ course media remain private behind course-aware authorization.
 ---
 
 ## COMPLETED FEATURES
+
+### November 2026 — Version 3.3 (workspace implementation)
+- Readable initial HTML and page-specific metadata for public assessment, course and academy directories/details, plus the Interactives directory and both public tools.
+- Anonymous publication/audience filtering and generic non-indexable responses for unavailable details; no private learning or assessment data in introductions.
+- Automation Router grounding-guide administration, signed-in build starters, readable starter modal, second-monitor pop-out and saved-request deletion.
+- Who Decides? public decision flow with signed-in save/share/export and privacy disclosures.
+- Compact model management, multi-tool Interactives directory and reduced navigation crowding.
+- Expanded first-party traffic coverage and version 3 central reporting contract with reconciled counts, coverage definitions and replacement snapshots.
+
+**Not completed by this reconciliation:** publication, verification of the latest production build, Synozur Web consumer changes, sitemap/robots improvements, starter load monitoring, CSV score/governance restoration, or the digest operational follow-ups below. Existing open proposals for these remain open; documentation updates do not complete them.
 
 ### September 2026 — Version 3.2
 - Type/propensity assessments with archetype authoring, scoring, imagery, and population Insights

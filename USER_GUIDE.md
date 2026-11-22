@@ -2,7 +2,9 @@
 
 **Welcome to Orion - The Synozur Maturity Assessment Platform**
 
-Version 2.0 | Last Updated: February 14, 2026
+Version 3.3 | Last Updated: November 21, 2026
+
+This guide describes the current workspace release. Features appear on the live site after the corresponding changes are published.
 
 ---
 
@@ -28,8 +30,40 @@ Version 2.0 | Last Updated: February 14, 2026
 18. [Troubleshooting](#troubleshooting)
 19. [Privacy & Data Usage](#privacy--data-usage)
 20. [Getting Help](#getting-help)
+21. [Public Catalogs and Link Previews](#public-catalogs-and-link-previews)
+22. [Interactive Decision Tools](#interactive-decision-tools)
 
 ---
+
+## Public Catalogs and Link Previews
+
+Browse public assessments at `/`, courses at `/courses`, academies at `/academies`, and decision tools at `/interactives`.
+
+Public directories and introduction pages include readable text and ordinary links even for web readers that do not run JavaScript. Introductions describe the item, its estimated time where configured, and how to begin. JavaScript is still required for assessment questions, interactive decisions and the learning experience; sign in to enroll and record course progress.
+
+Only published, publicly available content is described. A shared link does not grant access to tenant-private items, drafts, lesson content or results. Assessment result access follows each model's account and sharing settings.
+
+Sharing a public introduction uses its page-specific title and description; Automation Router has its own sharing image. Other catalogs use Orion's standard image. Social networks may cache older previews, and readable pages do not guarantee search-engine indexing.
+
+## Interactive Decision Tools
+
+Interactives help you make decisions; they are separate from scored assessments and do not contribute to assessment Results or benchmarks. Availability depends on each tool's configured audience.
+
+### Automation Router
+
+Open `/interactives/automation-router` to consider task shape, data gravity, governance burden and reuse potential. The route suggests Prompt, Cowork task, Skill or Agent, with a separate governance check that may recommend not automating. Review the inputs and keep a named human owner.
+
+- You can obtain a route without signing in. Signed-out requests can remain in this browser; sign in to keep requests in your account.
+- After routing, choose **Get started building** to request a personalized starter. This requires sign-in and uses the administrator's current grounding guide. Generation can take around 30 seconds; the estimate is not a guaranteed completion time.
+- Read the starter in its wider modal. You can close and reopen it, and follow its rendered links.
+- Use the presentation pop-out and drag its window to a second monitor or projector. This is a movable window, not a separate synchronized presenter console.
+- Delete an individual saved request, or clear the backlog after reviewing the confirmation. Deletion removes the selected saved work; export anything you need first.
+
+### Who Decides? Judgment Boundary Builder
+
+Open `/finops/judgment-boundary` to place work across AI-Led, AI-Assisted, Human-Led and Human-Only boundaries and review the resulting AI Decision Record. You may work through the flow and view its results publicly. Sign in to save, share, download, print or email results.
+
+Review the record before sharing: a share link contains the reviewed answers and is not encrypted. Do not include sensitive material in a public link. Use remains subject to Orion's terms and privacy disclosures, including the disclosed use of email for marketing.
 
 ## Feature Overview
 

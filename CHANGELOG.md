@@ -6,6 +6,38 @@ This changelog documents new features, improvements, and fixes in Orion. Updates
 
 ---
 
+## November 2026 — Version 3.3
+
+### November 21, 2026 — Public discovery, interactives and reporting
+
+**Release status:** Implemented in the workspace. This entry is not confirmation that the latest changes have been published or verified in production.
+
+**Public discovery**
+- Public assessment, course and academy directories and introduction pages now include readable initial HTML for readers that do not run JavaScript.
+- The Interactives directory, Automation Router and Who Decides? include real descriptions, inputs, outcomes and next steps in their initial HTML.
+- Page-specific titles, descriptions, canonical links and social metadata replace generic previews. Automation Router retains its dedicated sharing image.
+- Only published public catalog content and anonymously available interactives are described. Missing, draft, archived and restricted detail pages receive generic, non-indexable introductions.
+- Questions, lesson content, grading keys, learner records and private results are not exposed by these introductions. JavaScript and existing access rules still govern the working tools.
+
+**Interactives and navigation**
+- Automation Router supports signed-in, explicitly requested build starters grounded in an administrator-managed Markdown guide. Manage the guide in **Admin → Interactives → Automation Router → Manage grounding**, separately from the assessment Knowledge Base.
+- Build starters use a wider, closeable/reopenable reading modal with rendered Markdown and clickable links. A presentation pop-out can be moved to a second monitor.
+- Saved Router requests support individual deletion and confirmed backlog clearing.
+- Who Decides? provides a public Judgment Boundary Builder; saving, sharing and exporting require sign-in and remain subject to Orion's terms and privacy disclosures.
+- The Interactives directory presents multiple tools, model management uses a more compact layout, and navigation reduces crowding.
+
+**Traffic reporting**
+- Expanded first-party collection covers learning, assessments and interactives, with activity reported separately from traffic totals.
+- The existing Galaxy portal traffic endpoint now provides reporting contract version 3: recorded pageviews, reconciled breakdowns, UTC window definitions, observed historical coverage and stable replacement snapshots.
+- `totalVisits` and `metrics.pageviews.value` count the same recorded pageviews; they must not be added together. Unique visitors, measured sessions and duration remain unavailable (`null`), not zero.
+- Historical pageviews that were never collected cannot be reconstructed. This release does not change Synozur Web's display or prove that its consumer has adopted the updated contract.
+
+**Verification and remaining work**
+- The public-page implementation passed 49 focused tests, with initial-HTML requests and visual checks of the normal application.
+- Publishing and production verification remain separate release steps. Search-engine indexing is not guaranteed; sitemap/robots discovery improvements remain planned.
+
+---
+
 ## September 2026 — Version 3.2
 
 ### September 3, 2026 — Orion 3.2

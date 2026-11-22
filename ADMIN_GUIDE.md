@@ -1,5 +1,9 @@
 # Orion Admin Guide
 
+Version 3.3 | Last Updated: November 21, 2026
+
+Release status: workspace implementation documented; publishing and production verification are separate steps.
+
 ## Welcome to Orion Administration
 
 This guide provides comprehensive instructions for administrators managing the Orion platform, including model management, user administration, content review, and system configuration.
@@ -20,8 +24,45 @@ This guide provides comprehensive instructions for administrators managing the O
 10. [Analytics & Reporting](#analytics--reporting)
 11. [System Settings](#system-settings)
 12. [Tenant Management](#tenant-management)
+13. [Public Discovery and Interactive Administration](#public-discovery-and-interactive-administration)
+14. [Central Traffic Reporting](#central-traffic-reporting)
 
 ---
+
+## Public Discovery and Interactive Administration
+
+### Public introductions and audience controls
+
+Published public assessments, courses and academies supply their titles, descriptions, summaries and configured estimated times to the initial HTML of their public directories and detail pages. Edit those fields in the existing model, course or academy administration screens; no separate reader-only copy is required.
+
+Draft, archived and restricted items are excluded from anonymous introductions. Their direct links receive generic, non-indexable text rather than a private title. Questions, lesson content, grading keys and learner records are not included. Do not change visibility merely to make a private resource crawlable.
+
+Use **Admin → Interactives** to manage tool availability, audiences, ordering and display overrides. Anonymous introductions honor the anonymous catalog policy, not the current administrator's privileges. Access to individual courses remains independent of an academy's visibility.
+
+### Automation Router grounding
+
+Open **Admin → Interactives → Automation Router → Manage grounding** to upload and activate the shared Markdown guide. Grounding management is restricted to Orion administrators and is separate from assessment Knowledge Base articles. Maintain one reusable guide rather than a new document for every end-user domain.
+
+The route is available publicly when the tool's policy permits it. Personalized starters require a signed-in user and an explicit request after routing. They use the configured AI provider chain; they are not automatically generated at sign-in. Review guidance and source links before activation; do not promise a completion time or successful output for every request.
+
+### Release checks
+
+After publishing, check initial HTML without JavaScript for `/`, a public model slug, `/courses`, a public course slug, `/academies`, a public academy slug, `/interactives`, and the two public interactive routes. Also check a restricted or draft slug for a generic introduction. Confirm that the normal browser experience and existing sign-in gates still work.
+
+Metadata is page-specific; the Router uses its dedicated image and other catalogs use Orion's standard image. Search networks may cache previews. Sitemap/robots improvements remain planned; neither metadata nor readable HTML guarantees indexing.
+
+## Central Traffic Reporting
+
+**Admin → Traffic** shows first-party traffic separately from activity and retained outcomes. Reporting contract version 3 preserves `/api/galaxy/v1/portal/traffic`; manage server-to-server credentials in **Admin → Galaxy Portal → Portal Keys**.
+
+- `totalVisits` and `data.metrics.pageviews.value` represent the same recorded pageviews, not additional totals or measured sessions.
+- Unique visitors, measured sessions and duration are unavailable and reported as `null`. Do not label pageviews as people.
+- The portal window uses inclusive UTC timestamps; Admin activity calendar reporting uses America/Los_Angeles. Compare identical windows and definitions.
+- Missing country, device and browser values are grouped as `unknown`, so breakdowns reconcile.
+- Coverage describes retained observations, not complete historical traffic. Never fill missing historical metrics with invented values.
+- Repeated responses are replacement snapshots for the requested window, not counts to accumulate. Activity remains separate.
+
+See [the reporting contract](docs/traffic-reporting.md) for consumer details. Synozur Web's adoption and production behavior must be verified separately.
 
 ## Accessing the Admin Console
 
@@ -51,8 +92,8 @@ Navigate to **Admin Console > Models** to see:
 - Question counts and completion statistics
 
 **Filtering**:
-- Published models: Visible to all users
-- Draft models: Only visible to admins and modelers
+- Published models: Visibility and tenant settings still apply; only public models appear in anonymous introductions
+- Draft models: Only visible to authorized admins and modelers
 
 ### Creating a New Model
 
@@ -1170,7 +1211,7 @@ Authoring path: **Admin Console → Content → Courses**.
 - `audio` — `{ "audioUrl" }`
 - `quiz` — `{ "passingScore", "questions": [{ "id", "text", "answers": [{ "id", "text" }], "correctAnswerId" }] }` (server-side scored)
 - `attestation` — `{ "statement", "requireTyped": true }` (records signedName + IP + UA)
-- `scorm` — placeholder for SCORM 1.2/2004 packages (runtime/import are follow-ups)
+- `scorm` — imported SCORM 1.2/2004 packages with runtime-controlled progress
 
 **Visibility**
 - **Public** courses appear in the catalog for everyone
@@ -1181,11 +1222,11 @@ Authoring path: **Admin Console → Content → Courses**.
 - Signed attestations are stored in `attestation_records` with timestamp, IP, and user-agent for audit trails
 - A bulk attestation export and reminder workflow are tracked as follow-ups
 
-**Deferred capabilities (follow-up tasks)**
-- SCORM 1.2/2004 import (zip upload + manifest parsing) and export
-- Certificate PDF generation when a course is completed
-- Reminder emails for upcoming or expired attestations
-- Surfacing assessment-driven course recommendations on the results page (the `assessment_course_links` table is in place)
+**Delivered capabilities and remaining work**
+- SCORM 1.2/2004 import, runtime and export are available. Offline bundling of private slide/narration assets remains follow-up work.
+- Certificate PDF generation is available for eligible completions when certificates are enabled.
+- Assessment-driven course recommendations are available on results and in the course catalog.
+- See `PRODUCT_BACKLOG.md` for remaining learning-platform and operational follow-ups.
 
 ## Conclusion
 

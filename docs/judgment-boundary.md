@@ -1,5 +1,7 @@
 # Who Decides? Judgment Boundary Builder
 
+**Documentation release:** Orion 3.3 · November 21, 2026. Public introductions now include readable initial HTML and page-specific metadata when the tool is available anonymously. This does not expose saved records or change the interactive's account gates.
+
 ## Release readiness
 
 - Public route: `/finops/judgment-boundary`.
@@ -61,7 +63,11 @@ guidance or HTML. The rule format currently supports rule version `1`.
 
 Flow answers and contact drafts exist in React memory only. There is no draft
 API, localStorage, sessionStorage, automatic account save or marketing opt-in.
-PDF, print, completion and sharing require no login or contact form.
+Working through the flow and viewing the result require no login. Saving,
+sharing, PDF download, printing and emailing results require sign-in. Use is
+subject to Orion's terms and privacy disclosures, including the disclosed use
+of email for marketing; this does not mean the module automatically sends
+marketing campaigns.
 
 The share review starts custom processes with neutral labels and previews the
 entire non-contact record. Review and confirmation are required before copying.
