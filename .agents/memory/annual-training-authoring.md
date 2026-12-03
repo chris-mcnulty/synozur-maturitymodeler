@@ -17,5 +17,8 @@ description: Content decisions for the Synozur annual-training courses that late
 - Do not turn optional clarification language from source notes into a required discussion before signing annual-training attestations.
   **Why:** The course owner explicitly rejected the added pre-sign discussion requirement; it was inferred rather than requested.
   **How to apply:** Preserve approved attestation wording and normal question/support routes where relevant, but do not make speaking to someone a prerequisite for signing.
+- The owner confirmed that Information Security, Data Privacy and Client Confidentiality, and Standards of Business Conduct are approved and all three welcome videos have been added.
+  **Why:** Authored sources and handoff packages can retain older placeholders or approval caveats after the current courses have changed.
+  **How to apply:** Inspect current authorized course records and recordings for verification; do not reopen content approval or infer a missing live video from a stale source or export.
 
 **How to apply:** When authoring or reviewing the next course in the series, check these before building and QA.

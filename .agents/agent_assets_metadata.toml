@@ -239,3 +239,17 @@ mtime_ms = 1794517816158
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/8a541cfb-7b9c-48bf-804a-7369f5950815/526e44ba-e614-4cef-a895-99b75de999a1"
 storage_version_token = "1794517847138705"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "pchPjELw9otagXm3njhU6"
+uri = "file://docs/qa/synozur-course-verification-2026-12-03.html"
+type = "html"
+title = "Synozur course verification report"
+description = "Per-course findings, exact stored acknowledgements, current production media references, and clearly identified playback/access limitations."
+logical_id = "626b6811-ab8f-433f-a25b-637ceef71473"
+content_hash = "sha256:82118a8083caaae835f1febb62bfa889b9694dba107ae35fe54ebf3cc129c03f"
+size = 19966
+mtime_ms = 1796321089979
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:de9b7c40-dcaa-46b2-b0c0-d28fd76a0dab/626b6811-ab8f-433f-a25b-637ceef71473/e7f43db0-e6a5-4ba9-a138-e7d855cae233"
+storage_version_token = "1796321132323065"
+content_type = "text/html"

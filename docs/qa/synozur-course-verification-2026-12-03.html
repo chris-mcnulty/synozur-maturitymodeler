@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synozur annual training — verification findings, December 3, 2026</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;color:#182231;background:#f4f6f9;margin:0}main{max-width:1080px;margin:auto;padding:32px 24px;background:white}h1,h2,h3{line-height:1.2}h2{margin-top:36px;border-top:1px solid #ccd3dd;padding-top:24px}table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0}td,th{border:1px solid #ccd3dd;padding:10px;text-align:left;vertical-align:top}th{background:#edf1f7}code{overflow-wrap:anywhere;font-size:.86em}blockquote{border-left:4px solid #64748b;margin:16px 0;padding:12px 20px;background:#f4f6f9}.notice{padding:16px;background:#fff4da;border:1px solid #d5ad50}.fail{color:#962020;font-weight:700}.nv{color:#715013;font-weight:700}a{color:#234fb2}small{color:#465366}@media(max-width:650px){main{padding:20px 12px}table{font-size:12px}td,th{padding:6px}}@media print{body{background:white}main{max-width:none;padding:0}h2,h3{break-after:avoid}blockquote,tr{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<h1>Synozur annual-training verification</h1>
+<p><strong>Verification date:</strong> December 3, 2026 (UTC). Production database inspection and anonymous browser observations began approximately 17:48 UTC; browser observations were approximately 17:51–17:52:30 UTC. The final snapshot time is recorded in the accompanying access evidence file.</p>
+<div class="notice"><strong>This is not a playback sign-off.</strong> Current production records contain all three welcome-video references. All three stored acknowledgements fail the requested latest-published-policy agreement wording check. No authorized browser session was available; a requested sign-in handoff timed out. Private lesson playback, audible audio, and rendered learner acknowledgement screens remain <strong>not verified</strong>, not failed playback.</div>
+
+<h2>Environment, tenant, and evidence boundary</h2>
+<ul>
+<li><strong>Primary target:</strong> production, <a href="https://models.synozur.com">https://models.synozur.com</a>, identified from current deployment metadata. Course content was inspected through authorized, read-only production database queries, not a local source package.</li>
+<li><strong>Tenant:</strong> The Synozur Alliance, <code>802dac87-8e31-4fe7-ab48-096b3551476f</code>. All three production courses are <strong>published/private</strong>, globally owned (<code>owner_tenant_id = null</code>) and shared to this tenant. Null ownership does not mean public access.</li>
+<li><strong>Development comparison only:</strong> three separate private drafts belong to Synozur Test, <code>546b4ea6-05b4-4704-babf-b510e222644e</code>. These are not the production course identities and were not used as proof of production playback.</li>
+<li><strong>Evidence types:</strong> “stored” below means a production database observation; “browser” means an actual anonymous production navigation. Workspace renderer inspection is identified separately and is not proof of which code revision production is running.</li>
+<li>No stale authored source, draft script, import package, or earlier handoff claim was treated as current runtime evidence. In particular, the earlier handoff claim that production was unchanged is no longer a description of these current production records.</li>
+</ul>
+
+<h2>Per-course result</h2>
+<table>
+<thead><tr><th>Course</th><th>Desktop playback</th><th>Mobile-sized playback</th><th>Acknowledgement wording</th><th>Rendered learner acknowledgement</th></tr></thead>
+<tbody>
+<tr><td>Information Security</td><td class="nv">Not verified</td><td class="nv">Not verified</td><td class="fail">Fail — stored statement</td><td class="nv">Not verified</td></tr>
+<tr><td>Data Privacy and Client Confidentiality</td><td class="nv">Not verified</td><td class="nv">Not verified</td><td class="fail">Fail — stored statement</td><td class="nv">Not verified</td></tr>
+<tr><td>Standards of Business Conduct</td><td class="nv">Not verified</td><td class="nv">Not verified</td><td class="fail">Fail — stored statement</td><td class="nv">Not verified</td></tr>
+</tbody></table>
+<p>For <strong>each course independently</strong>, video loading, advancing playback time, duration, pause stability, resumed playback, seeking, desktop controls/layout, mobile-sized controls/layout, and audible audio were <strong>not verified</strong>. Target viewports were 1440×900 and 390×844, but no private lesson was reached at either size. No physical mobile-device test occurred. No audio was heard, and no media-stream, codec, decoded-audio, volume, or unmuted-state check was substituted for listening.</p>
+
+<h2>Current production course and media identities</h2>
+<p>All three welcome lessons are optional slide lessons with activity type “video”, a heading, an MP4 block with a poster, and this note: “This welcome is optional and does not count toward course completion.” These are stored references, not confirmation that the corresponding bytes load or play.</p>
+<h3>Information Security</h3>
+<ul>
+<li>Title: <strong>Synozur Information Security: Annual Training</strong></li>
+<li>Course: <code>d1e084f4-9e4d-4c7a-94cb-10f03c79c0f9</code></li>
+<li><a href="https://models.synozur.com/courses/synozur-information-security-annual-training">Production course page</a>; slug: <code>synozur-information-security-annual-training</code></li>
+<li>Welcome lesson: <code>4de46b2a-7469-464e-ab80-c0bfcf14ca78</code>, “Welcome from Chris McNulty”, module “Welcome and responsibilities”.</li>
+<li>Video: <code>/objects/uploads/4f91c7bc-5ac8-444a-97fe-73c1abc644ba.mp4</code></li>
+<li>Poster: <code>/objects/uploads/cccb45ad-6177-43e8-b118-1d5a9e0e4242.jpg</code></li>
+<li>Acknowledgement lesson: <code>e8f698a1-9470-479e-997e-224fc9b3a4fb</code></li>
+<li>Course record last updated: October 2, 2026, 20:31:38.759 (database timestamp; lesson changes need not update this field).</li>
+</ul>
+<h3>Data Privacy and Client Confidentiality</h3>
+<ul>
+<li>Title: <strong>Synozur Data Privacy and Client Confidentiality: Annual Training</strong></li>
+<li>Course: <code>caccb375-f206-4eaf-8757-48dff7973e1b</code></li>
+<li><a href="https://models.synozur.com/courses/synozur-data-privacy-and-client-confidentiality-annual-training">Production course page</a>; slug: <code>synozur-data-privacy-and-client-confidentiality-annual-training</code></li>
+<li>Welcome lesson: <code>b9f01a42-fd96-4f5b-bf49-9ed9f6853b10</code>, “Welcome from Chris McNulty”, module “Welcome and the distinction”.</li>
+<li>Video: <code>/objects/uploads/c9d22205-54f9-43db-9e8d-ee15bf11a526.mp4</code></li>
+<li>Poster: <code>/objects/uploads/03f0688f-214c-4952-8424-968f1e073f0d.jpg</code></li>
+<li>Acknowledgement lesson: <code>19098d15-d3bc-41fe-ad89-df29c54e7528</code></li>
+<li>Course record last updated: October 2, 2026, 20:36:10.692.</li>
+</ul>
+<h3>Standards of Business Conduct</h3>
+<ul>
+<li>Title: <strong>Synozur Standards of Business Conduct: Annual Training</strong></li>
+<li>Course: <code>86d2a7fe-b369-48a5-9dae-e07efe642673</code></li>
+<li><a href="https://models.synozur.com/courses/synozur-standards-of-business-conduct-annual-training">Production course page</a>; slug: <code>synozur-standards-of-business-conduct-annual-training</code></li>
+<li>Welcome lesson: <code>9357f9dc-a3cd-4f16-8e41-b7952e0227a5</code>, “Welcome from Chris McNulty”, module “Welcome and everyday judgment”.</li>
+<li>Video: <code>/objects/uploads/e56c2ff5-f4b8-4bfc-b509-462799c651f8.mp4</code></li>
+<li>Poster: <code>/objects/uploads/ce0d8a70-f6c2-4c8a-9e73-b5fe652a273c.jpg</code></li>
+<li>Acknowledgement lesson: <code>549d5ff8-3ecf-4b0d-97b5-1ded46da8f00</code></li>
+<li>Course record last updated: October 2, 2026, 20:30:58.537.</li>
+</ul>
+
+<h2>Welcome copy, transcripts, and captions</h2>
+<table>
+<thead><tr><th>Check</th><th>Information Security</th><th>Data Privacy</th><th>Business Conduct</th></tr></thead>
+<tbody>
+<tr><td>Obsolete coming-soon text/callout blocks in current welcome payload</td><td>Pass — absent</td><td>Pass — absent</td><td>Pass — absent</td></tr>
+<tr><td>Actual poster image contains no obsolete text</td><td>Not verified</td><td>Not verified</td><td>Not verified</td></tr>
+<tr><td>Welcome transcript supplied as stored lesson text</td><td>Fail — none supplied</td><td>Fail — none supplied</td><td>Fail — none supplied</td></tr>
+<tr><td>Transcript accuracy against actual recording</td><td>Not verified</td><td>Not verified</td><td>Not verified</td></tr>
+<tr><td>Timed caption/subtitle configuration in stored welcome lesson</td><td>None present</td><td>None present</td><td>None present</td></tr>
+<tr><td>Caption availability in actual video, including burned-in captions</td><td>Not verified</td><td>Not verified</td><td>Not verified</td></tr>
+<tr><td>Caption accuracy, timing, readability, completeness</td><td>Not verified</td><td>Not verified</td><td>Not verified</td></tr>
+</tbody></table>
+<p>The stored video block’s <code>caption</code> is “Welcome from Chris McNulty”: a figure label, not timed speech captions. The absence of a timed-track configuration does <strong>not</strong> prove that burned-in or embedded captions are absent. Earlier handoff documents describe burned-in captions, but that claim was not reverified against the production recordings. No draft welcome script was substituted for a transcript, and the welcome script was not required to match the acknowledgement verbatim.</p>
+
+<h2>Exact acknowledgement statements</h2>
+<p><strong>Owner’s expected wording:</strong></p>
+<blockquote>I acknowledge that I have successfully completed this course and agree to abide by the latest applicable Synozur policies published in the Policy Center.</blockquote>
+<p>The following quotations are the <strong>actual stored production statements</strong> intended for learner display. They were not observed in an authenticated learner screen and are not silently normalized to the approved wording. All three specify <code>requireTyped: true</code>.</p>
+<h3>Information Security — fail</h3>
+<blockquote>I completed this course and reviewed the applicable information security policies. I understand my responsibilities to protect accounts, devices, and information, use approved tools, and promptly report suspected incidents. I will follow those requirements and seek clarification when needed.</blockquote>
+<p>“I completed this course” is present, but successful completion is not explicit. Agreement to follow the latest applicable Synozur policies published in the Policy Center is absent; “those requirements” does not clearly preserve that continuing policy agreement.</p>
+<h3>Data Privacy and Client Confidentiality — fail</h3>
+<blockquote>I completed this course and reviewed the applicable privacy, data-handling, and client confidentiality requirements. I will use information only for authorized purposes, limit access and sharing, follow retention instructions, and promptly report suspected disclosures or privacy concerns.</blockquote>
+<p>Completion is stated but successful completion is not explicit. The statement lists particular responsibilities rather than clearly agreeing to abide by the latest applicable published Synozur policies or identifying the Policy Center.</p>
+<h3>Standards of Business Conduct — fail</h3>
+<blockquote>I completed this course and reviewed the applicable standards of business conduct. I will act honestly, disclose conflicts, protect client information, maintain accurate records, treat people respectfully, and raise concerns in good faith. I understand the obligation not to retaliate.</blockquote>
+<p>Completion is stated but successful completion is not explicit. The statement lists conduct commitments without clearly preserving agreement to follow the latest applicable policies published in the Policy Center.</p>
+
+<h2>Surrounding acknowledgement copy and policy navigation</h2>
+<p>These are <strong>stored production “Before you sign” lesson observations</strong>, not a broader policy/legal review:</p>
+<ul>
+<li><strong>Information Security:</strong> says, “You’re confirming that you completed this course, reviewed the applicable information security policies, and understand your responsibilities.” It says signing is not a declaration that the learner has never made a mistake and describes the statement, name, account, date/time, IP address and browser being recorded. It still says the exact Security Policy document and effective status “remain to be confirmed”.</li>
+<li><strong>Data Privacy:</strong> says, “Everyone is expected to sign this acknowledgement. Next you will type your own full name.” It says responsibilities are being acknowledged, the learner can report a concern and still sign, the attestation stays incomplete until signed, and recording includes technical details. It retains “document and effective status to confirm” for the Security Policy.</li>
+<li><strong>Business Conduct:</strong> says, “Everyone is expected to complete this acknowledgement.” It still calls the standards “proposed” and includes <code>[TO CONFIRM BEFORE RELEASE: approval status of the Standards of Business Conduct and final approved code]</code> and <code>[TO CONFIRM BEFORE RELEASE: policy-owner/legal approval of exact attestation wording]</code>. These are stale learner-facing-copy discrepancies relative to the owner’s confirmation of approval; this report does not reopen that approval.</li>
+</ul>
+<p>Each stored “Before you sign” lesson links to both of the following URLs with <code>target="_blank"</code> and <code>rel="noopener noreferrer"</code>:</p>
+<ul>
+<li>“IT Policies page”: <code>https://synozur.sharepoint.com/sites/PoliciesandProcedures/SitePages/IT-Policies.aspx</code></li>
+<li>“Active Policy Library”: <code>https://synozur.sharepoint.com/sites/PoliciesandProcedures/Policy%20Library/Forms/Active%20Policies.aspx</code></li>
+</ul>
+<p>Neither the stored acknowledgement statements nor those adjacent lessons provide a hyperlink labelled “Policy Center” to the exact requested site root, <code>https://synozur.sharepoint.com/sites/PoliciesandProcedures</code>. The existing links are child locations under that site, not confirmed broken links. Clicking them from the rendered learner view, opening a new tab, and authorized access to their policy contents remain <strong>not verified</strong>.</p>
+<p><strong>Actual browser observation:</strong> direct anonymous navigation to the requested Policy Center site root redirected to Microsoft Entra organization sign-in, “Sign in to your account”, with Synozur branding. This confirms an organization-sign-in boundary, <strong>not</strong> policy-page access or policy currency.</p>
+<p><strong>Workspace source support only:</strong> <code>CourseDetail.tsx</code> displays the stored statement as plain paragraph text, then “Type your full name to sign” and a “Sign attestation” button when not already signed; rich-text lessons sanitize author HTML. No Policy Center link is injected by that acknowledgement renderer. This is not authenticated production rendering evidence.</p>
+
+<h2>Reproducible access observations</h2>
+<ol>
+<li>In a fresh anonymous browser, open each production course page linked above. All three returned a 200 HTML document that rendered “Course not found.” with a Sign In control. This is not evidence that the database courses are missing.</li>
+<li>GET <code>/api/courses/{course-id}</code> with each production ID above. All three returned HTTP 403; the inspected error response was <code>{"error":"Forbidden"}</code>. No private lesson content was obtained.</li>
+<li>At 17:51:56 UTC, an anonymous GET to <code>/api/courses/d1e084f4-9e4d-4c7a-94cb-10f03c79c0f9/media?path=%2Fobjects%2Fuploads%2F4f91c7bc-5ac8-444a-97fe-73c1abc644ba.mp4</code> returned HTTP 403. This is expected access denial without a session, not a playback defect or a missing upload. Other videos were not fetched. No direct-object access or authorization bypass was used.</li>
+<li>Direct navigation to the Policy Center root reached organization sign-in; no credentials were supplied.</li>
+<li>A browser sign-in handoff was requested but timed out. No signed-in session or private lesson observation resulted.</li>
+</ol>
+<p>Browser screenshot references: Information Security <code>x94m08</code> and <code>ccn2o0</code>; Data Privacy <code>kprx11</code>; Business Conduct <code>6hv1fu</code>; Policy Center sign-in <code>l94g30</code>. These document access boundaries only. The accompanying access evidence preserves the browser report and references; screenshots are not embedded in this report.</p>
+<p>No playable-media HTTP response, media decoder error, or authenticated browser error was observed. Successful or failed playback cannot be inferred from the access-denied responses.</p>
+
+<h2>Preservation and remaining verification</h2>
+<p>No application code, source course content, packages, videos, caption assets, publication states, enrollments, progress, historical signatures, or policy wording were modified. No lessons were completed or attestations signed; no staff were emailed, no courses imported, and no deployment occurred. No development workflow or QA setup script was run. No temporary course copy, account, tenant, or media asset was created, so no QA teardown was needed.</p>
+<table>
+<thead><tr><th>Production course</th><th>Enrollments before / after</th><th>Progress rows before / after</th><th>Signatures before / after</th><th>Course + lesson fingerprint</th></tr></thead>
+<tbody>
+<tr><td>Information Security</td><td>0 / 0</td><td>0 / 0</td><td>0 / 0</td><td>Unchanged</td></tr>
+<tr><td>Data Privacy</td><td>1 / 1</td><td>3 / 3</td><td>0 / 0</td><td>Unchanged</td></tr>
+<tr><td>Business Conduct</td><td>1 / 1</td><td>0 / 0</td><td>0 / 0</td><td>Unchanged</td></tr>
+</tbody></table>
+<p>The read-only production snapshots matched exactly for the selected fields, counts, and course/lesson fingerprints. Counts are supporting evidence, not a row-level audit of every learner field. Media bytes were neither read nor written, so no byte-level upload comparison was performed.</p>
+<p><strong>To close the not-verified checks:</strong> provide an existing authorized read-only manager session or existing appropriately unlocked learner access. Do not enroll or progress a real account solely for verification. Where learner-only gating prevents access, use an isolated development QA copy made from a fresh current-content snapshot, disclose that it is a copy rather than production, and delete only recorded QA IDs/assets afterwards. Check each actual welcome recording at desktop and mobile-sized viewports for loading, time advancement, pause/resume, seek and controls; separately listen to audio and compare all speech against the displayed transcript and captions. Inspect the rendered unsigned acknowledgement and click its actual policy links. Unsupported audible-audio or real-device checks must remain explicitly not verified.</p>
+<p><strong>Subsequent correction work, not performed here:</strong> align all three acknowledgements and their nearby policy references with the owner-approved statement; remove stale approval caveats without reopening approval; prepare accurate transcripts and verify caption availability/accuracy against the current recordings. No correction is authorized by this report itself.</p>
+<p><small>Supporting tracked files: <code>docs/qa/synozur-course-verification-2026-12-03-evidence.json</code> contains the production SELECT queries and stored lesson observations. <code>docs/qa/synozur-course-verification-2026-12-03-access.json</code> contains browser findings, access evidence, handoff limitation, and final unchanged snapshot.</small></p>
+</main></body></html>
