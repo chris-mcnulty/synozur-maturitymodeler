@@ -1,6 +1,7 @@
 import { escapeHtml } from "./interactive-public-content";
+import { PUBLIC_SITE_ORIGIN } from "@shared/site";
 
-const origin = "https://models.synozur.com";
+const origin = PUBLIC_SITE_ORIGIN;
 export interface PublicPage {
   path: string;
   title: string;

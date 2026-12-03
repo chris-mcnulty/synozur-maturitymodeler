@@ -57,7 +57,7 @@ describe("public catalog HTML with real visibility policies", () => {
       const html=await publicCatalogDocument(template,fixture.path+"?user=PRIVATE_PERSON#ANSWERS");
       expect(html).toContain(`<h1>${fixture.title}</h1>`);
       expect(html).toContain("How to get started");
-      expect(html).toContain(`rel="canonical" href="https://models.synozur.com${fixture.path}"`);
+      expect(html).toContain(`rel="canonical" href="https://orion.synozur.com${fixture.path}"`);
       expect(html).toContain('name="robots" content="index, follow"');
       expect(html).toContain('src="/src/main.tsx"');
       expect(html).not.toContain("PRIVATE_PERSON");

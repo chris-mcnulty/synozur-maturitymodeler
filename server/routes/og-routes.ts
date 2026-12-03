@@ -2,6 +2,7 @@ import type { Express } from "express";
   import { db } from "../db";
   import { eq } from "drizzle-orm";
   import * as schema from "@shared/schema";
+  import { PUBLIC_SITE_ORIGIN } from "@shared/site";
 
   export function registerOgRoutes(app: Express) {
     app.get('/api/og/:modelSlug', async (req, res) => {
@@ -37,9 +38,9 @@ import type { Express } from "express";
 function generateModelHTML(model: any, includeRedirect: boolean = false) {
   const title = `${model.name} | The Synozur Alliance`;
   const description = model.description;
-  const url = `https://models.synozur.com/${model.slug}`;
-  const shareUrl = `https://models.synozur.com/api/og/${model.slug}`;
-  const imageUrl = "https://models.synozur.com/og-image.jpg";
+  const url = `${PUBLIC_SITE_ORIGIN}/${model.slug}`;
+  const shareUrl = `${PUBLIC_SITE_ORIGIN}/api/og/${model.slug}`;
+  const imageUrl = `${PUBLIC_SITE_ORIGIN}/og-image.jpg`;
   
   // For share pages, use share URL in og:url so crawlers see the right thing
   // but include canonical link to the actual page

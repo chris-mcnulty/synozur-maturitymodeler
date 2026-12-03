@@ -8,6 +8,12 @@ This changelog documents new features, improvements, and fixes in Orion. Updates
 
 ## November 2026 — Version 3.3
 
+### Canonical production hostname
+
+- Production requests to `models.synozur.com` now redirect to `https://orion.synozur.com` with HTTP 308, preserving paths, query strings and method/body semantics for compatible clients.
+- Updated public canonical URLs, model sharing metadata and default social images to the Orion hostname. Preview domains and the existing Polaris redirect are unchanged.
+- Requires publishing. Before rollout, verify the Orion Microsoft callback registration and update external API clients directly; credentials and existing browser sessions do not automatically transfer between hostnames. See `docs/production-domains.md`.
+
 ### November 21, 2026 — Public discovery, interactives and reporting
 
 **Release status:** Implemented in the workspace. This entry is not confirmation that the latest changes have been published or verified in production.

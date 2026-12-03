@@ -7,6 +7,7 @@ Orion is a fullstack JavaScript application providing a multi-model maturity ass
 - **Synozur WebBase:** https://github.com/chris-mcnulty/Synozur-WebBase — reference implementation for the Synozur website, including the Briefing Podcast's Azure Speech and DragonHD voice configuration.
 
 ### Current Documentation Release
+- **Canonical hostname:** The user selected `orion.synozur.com` as the main production site. Keep `models.synozur.com` connected for production-only 308 redirects preserving paths/queries; do not rewrite historical QA evidence. See `docs/production-domains.md` for sign-in and API rollout prerequisites.
 - **Orion 3.3 — November 21, 2026:** `CHANGELOG.md`, `PRODUCT_BACKLOG.md`, `USER_GUIDE.md` and `ADMIN_GUIDE.md` describe the current workspace implementation, not proof of production publication.
 - Public initial HTML is assembled by `public-page-document`, `public-catalog-document` and `public-interactive-document` through `server/vite.ts`, in development and production. Public catalog selection requires published/public status; interactive introductions use anonymous availability. Never add private titles, questions, lessons, grading keys or learner records to reader HTML.
 - The displayed What's New release is detected from `Version X.X` headings in `CHANGELOG.md`; package version, course/model file formats and Judgment Boundary content/rule versions are separate version domains, not platform release numbers.

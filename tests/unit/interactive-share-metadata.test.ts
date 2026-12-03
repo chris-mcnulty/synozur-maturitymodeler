@@ -9,9 +9,9 @@ describe("Public Automation Router sharing metadata", () => {
     "decorates the actual interactive document at %s", (url) => {
       const html = applyInteractiveShareMetadata(template, url);
       expect(html).toContain("<title>Prompt, Cowork Task, Skill—or Agent? | Orion Automation Router</title>");
-      expect(html).toContain('property="og:url" content="https://models.synozur.com/interactives/automation-router"');
-      expect(html).toContain('rel="canonical" href="https://models.synozur.com/interactives/automation-router"');
-      expect(html).toContain('property="og:image" content="https://models.synozur.com/social/automation-router-v1.png"');
+      expect(html).toContain('property="og:url" content="https://orion.synozur.com/interactives/automation-router"');
+      expect(html).toContain('rel="canonical" href="https://orion.synozur.com/interactives/automation-router"');
+      expect(html).toContain('property="og:image" content="https://orion.synozur.com/social/automation-router-v1.png"');
       expect(html).toContain('property="og:image:width" content="1200"');
       expect(html).toContain('property="og:image:height" content="630"');
       expect(html).toContain('name="twitter:card" content="summary_large_image"');
@@ -73,7 +73,7 @@ describe("Public Automation Router sharing metadata", () => {
       }
       expect(html).not.toContain("SECRET");
       expect(html).not.toContain("PRIVATE");
-      expect(html).toContain('rel="canonical" href="https://models.synozur.com/finops/judgment-boundary"');
+      expect(html).toContain('rel="canonical" href="https://orion.synozur.com/finops/judgment-boundary"');
     });
 
   it("excludes non-public tools from index and direct-page copy", () => {

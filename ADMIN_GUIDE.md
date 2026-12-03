@@ -31,6 +31,19 @@ This guide provides comprehensive instructions for administrators managing the O
 
 ## Public Discovery and Interactive Administration
 
+### Production hostname
+
+The primary public hostname is **orion.synozur.com**. After publishing, production
+requests on **models.synozur.com** redirect permanently with HTTP 308, preserving
+the path and query. Keep both domains connected with HTTPS. Existing links still
+reach their corresponding Orion pages, but users may need to sign in again.
+
+Before rollout, verify the Entra Web callback
+`https://orion.synozur.com/auth/sso/callback` and update Synozur Web/API callers to
+use Orion directly: some clients drop credentials on cross-host redirects.
+External registrations and secrets are not updated by this change.
+See [the rollout checklist](docs/production-domains.md).
+
 ### Public introductions and audience controls
 
 Published public assessments, courses and academies supply their titles, descriptions, summaries and configured estimated times to the initial HTML of their public directories and detail pages. Edit those fields in the existing model, course or academy administration screens; no separate reader-only copy is required.

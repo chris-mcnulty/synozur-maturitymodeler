@@ -18,6 +18,7 @@ import openingGraphic from '@assets/generated_images/Opening_graphic_AI_transfor
 import { PrivateAccessGate } from "@/components/PrivateAccessGate";
 import { getAuthoredTranslation, localizeDimension } from "@shared/model-localization";
 import { useLocalizedModelContent } from "@/hooks/use-localized-model-content";
+import { PUBLIC_SITE_ORIGIN } from "@shared/site";
 
 export default function ModelHome() {
   const [, params] = useRoute("/:modelSlug");
@@ -271,19 +272,19 @@ export default function ModelHome() {
         
         {/* Open Graph / Facebook */}
         <meta property="og:type" content="website" />
-        <meta property="og:url" content={`https://models.synozur.com/${model.slug}`} />
+        <meta property="og:url" content={`${PUBLIC_SITE_ORIGIN}/${model.slug}`} />
         <meta property="og:title" content={`${displayName} | Orion - The Synozur Alliance`} />
         <meta property="og:description" content={displayDescription} />
-        <meta property="og:image" content="https://models.synozur.com/og-image.jpg" />
+        <meta property="og:image" content={`${PUBLIC_SITE_ORIGIN}/og-image.jpg`} />
         <meta property="og:image:width" content="1024" />
         <meta property="og:image:height" content="1024" />
         
         {/* Twitter */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:url" content={`https://models.synozur.com/${model.slug}`} />
+        <meta name="twitter:url" content={`${PUBLIC_SITE_ORIGIN}/${model.slug}`} />
         <meta name="twitter:title" content={`${displayName} | Orion - The Synozur Alliance`} />
         <meta name="twitter:description" content={displayDescription} />
-        <meta name="twitter:image" content="https://models.synozur.com/og-image.jpg" />
+        <meta name="twitter:image" content={`${PUBLIC_SITE_ORIGIN}/og-image.jpg`} />
       </Helmet>
       
       <main className="flex-1">

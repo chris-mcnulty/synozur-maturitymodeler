@@ -8,6 +8,7 @@ import { startMonthlyDigestSchedule } from "./services/digest-service";
 import { startMandatoryTrainingEmailSchedule } from "./services/mandatory-training-email";
 import { startPptxReviewSessionCleanup } from "./services/pptx-review-session-service";
 import { securityHeaders } from "./security-headers";
+import { canonicalHostRedirect } from "./canonical-host";
 
 // Log availability of system binaries used by the PPTX import pipeline.
 // These lines appear in production logs so we can diagnose missing-binary issues.
@@ -36,6 +37,7 @@ const app = express();
 app.use(securityHeaders());
 
 // Host-based redirects (must run before all other middleware/routes)
+app.use(canonicalHostRedirect());
 app.use((req, res, next) => {
   const host = (req.headers.host || '').toLowerCase().split(':')[0];
   if (host === 'polaris.synozur.com') {
