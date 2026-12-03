@@ -4,6 +4,7 @@ import { evaluateRecord,newRecord,validateRecord,recordSections,type DecisionInp
 import { encodeShare,decodeShare,shareSnapshot,landingUtm,ctaUrl,MAX_SHARE_LENGTH } from "../../shared/interactives/judgment-boundary/share";
 import { captureRecord,prepareCapture,CaptureError,CaptureLimiter,emailRecord } from "../../server/services/interactives/judgment-boundary-service";
 import { trackJudgment } from "../../client/src/lib/interactives/judgment-boundary-analytics";
+import archivedSources from "../../shared/interactives/judgment-boundary/versions.json";
 
 function record(): DecisionInput {
   return {...newRecord(),date:"2026-11-17",
@@ -132,7 +133,44 @@ describe("Private versioned sharing",()=>{
     expect(previous.ctas.find(c=>c.id==="assessment")!.url).toBeNull();
     const restored=decodeShare(encodeShare({...record(),configVersion:previous.version}));
     expect(evaluateRecord(restored).config).toBe(previous);
-    expect(content.ctas.filter(c=>!c.url).map(c=>c.id)).toEqual(["worksheet"]);
+    expect(previous.ctas.filter(c=>!c.url).map(c=>c.id)).toEqual(["assessment","worksheet"]);
+  });
+  it("releases the worksheet for new records and leaves all earlier resources intact",()=>{
+    expect(newRecord().configVersion).toBe("2026-12-03.1");
+    expect(content.ctas.find(c=>c.id==="worksheet")).toEqual({
+      id:"worksheet",label:"Get the 17-question AI Control Decisions Worksheet.",
+      url:"https://www.synozur.com/white-papers/ai-control-decisions-worksheet",
+    });
+    expect(content.ctas.filter(c=>!c.url)).toEqual([]);
+    const previous=getContent("2026-11-17.4");
+    expect(content.ctas.filter(c=>c.id!=="worksheet")).toEqual(previous.ctas.filter(c=>c.id!=="worksheet"));
+    const {version: _currentVersion,ctas: _currentCtas,...currentRest}=content;
+    const {version: _previousVersion,ctas: _previousCtas,...previousRest}=previous;
+    expect(currentRest).toEqual(previousRest);
+  });
+  for(const [version,snapshot] of Object.entries(archivedSources)) {
+    it(`validates and restores immutable resource destinations for ${version}`,()=>{
+      expect(contentSchema.parse(snapshot)).toEqual(getContent(version));
+      const restored=decodeShare(encodeShare({...record(),configVersion:version}));
+      const config=evaluateRecord(restored).config;
+      expect(config).toBe(getContent(version));
+      expect(config.ctas).toEqual(snapshot.ctas);
+      if(version!=="2026-12-03.1") {
+        expect(config.ctas.find(c=>c.id==="worksheet")).toEqual({
+          id:"worksheet",label:"Request the 17-question AI Control Decisions Worksheet",url:null,
+        });
+      }
+    });
+  }
+  it("forwards only permitted campaign values to the released worksheet",()=>{
+    const worksheet=content.ctas.find(c=>c.id==="worksheet")!;
+    const url=new URL(ctaUrl(worksheet.url,landingUtm(
+      "?utm_source=newsletter&utm_medium=email&utm_campaign=worksheet&email=private@test.invalid&secret=x&utm_content=private",
+    ))!);
+    expect(url.origin+url.pathname).toBe(worksheet.url);
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      utm_source:"newsletter",utm_medium:"email",utm_campaign:"worksheet",
+    });
   });
   for(const fragment of ["#bad","", "#jb=%", "#jb=%7B%7D", "#jb="+ "a".repeat(MAX_SHARE_LENGTH+1)]) {
     it(`rejects malformed fragment ${fragment.slice(0,15)}`,()=>expect(()=>decodeShare(fragment)).toThrow());

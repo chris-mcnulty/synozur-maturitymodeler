@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-17.4",
+  "version": "2026-12-03.1",
   "ruleVersion": "1",
   "statusVerifiedAsOf": "2026-11-17",
   "copy": {
@@ -153,7 +153,7 @@
   },
   "ctas":[
     {"id":"assessment","label":"Take the FinOps for AI Maturity Assessment","url":"https://orion.synozur.com/finops-for-ai"},
-    {"id":"worksheet","label":"Request the 17-question AI Control Decisions Worksheet","url":null},
+    {"id":"worksheet","label":"Get the 17-question AI Control Decisions Worksheet.","url":"https://www.synozur.com/white-papers/ai-control-decisions-worksheet"},
     {"id":"whitepaper","label":"Read the white paper","url":"https://www.synozur.com/white-papers/where-the-operating-model-meets-the-budget"},
     {"id":"consultation","label":"Talk to Synozur","url":"https://www.synozur.com/contact"}
   ]

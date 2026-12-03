@@ -1762,5 +1762,446 @@
         "url": "https://www.synozur.com/contact"
       }
     ]
+  },
+  "2026-12-03.1": {
+    "version": "2026-12-03.1",
+    "ruleVersion": "1",
+    "statusVerifiedAsOf": "2026-11-17",
+    "copy": {
+      "name": "Who Decides? The Judgment Boundary Builder",
+      "shortName": "Who Decides?",
+      "description": "Define where AI works, who is accountable and which decisions belong with the business. Leave with an actionable AI Decision Record.",
+      "eyebrow": "Orion / FinOps for AI",
+      "headline": "Microsoft built the meter. Who decides?",
+      "intro": "AI spend behaves like labor, so the decisions behind it belong with the business. Choose your processes, define the judgment boundary and make ownership explicit.",
+      "attribution": "Accompanying Where the Operating Model Meets the Budget by Michelle Caldwell, CEO, Synozur.",
+      "privacy": "No account is needed to complete the tool and view your results. Sign in to save, download, print or share them. Your answers stay in this tab until you choose to save or share; closing it discards unsaved work. Use is subject to Synozur's Terms and Conditions and Privacy Policy. Email addresses provided when saving may be used for Synozur marketing; you can unsubscribe. Shared links are public to anyone who has the link.",
+      "start": "Start (about 5 minutes)",
+      "steps": "Your progress",
+      "introStep": "Start",
+      "processStep": "Processes",
+      "boundaryStep": "Boundaries",
+      "controlStep": "Who decides?",
+      "resultStep": "Decision Record",
+      "pickTitle": "Pick 3–6 processes",
+      "pickBody": "Start with three processes that matter to your business.",
+      "customLabel": "Add your own",
+      "add": "Add process",
+      "remove": "Remove",
+      "neutralLabel": "Custom process {index}",
+      "boundaryTitle": "Define the judgment boundary",
+      "boundaryLabel": "Judgment Boundary",
+      "investmentLabel": "Investment logic",
+      "baselineLabel": "Have you recorded today's cycle time, cost and quality for this process?",
+      "ownerLabel": "Accountable owner",
+      "controlsTitle": "Who decides today?",
+      "currentOwner": "Current decision owner",
+      "recommendedOwner": "Recommended owner",
+      "itConfigures": "IT configures",
+      "defaultLabel": "Default if undecided",
+      "back": "Back",
+      "next": "Next",
+      "finish": "View my Decision Record",
+      "recordTitle": "Your AI Decision Record",
+      "recordDate": "Record date",
+      "processCount": "Processes: {count}",
+      "businessCount": "Decisions owned by the business: {count} of 6",
+      "inheritedTitle": "Decisions you are inheriting",
+      "noInherited": "None of these control decisions are inherited.",
+      "movesTitle": "Your next three moves",
+      "inheritedBanner": "Defaults are decisions too. Several of yours are being made by default.",
+      "footer": "Microsoft capabilities and defaults change frequently. Status verified {date}.",
+      "versionLabel": "Content {version} · Rules {ruleVersion}",
+      "download": "Download PDF",
+      "pdfFilename": "AI-Decision-Record.pdf",
+      "pdfAuthor": "Synozur / Orion",
+      "print": "Print",
+      "share": "Copy share link",
+      "shareTitle": "Review before sharing",
+      "shareBody": "Anyone with this link can read the record. Replace custom labels with neutral wording and remove personal or confidential information. Company and email are never included. URL encoding is not encryption.",
+      "shareReviewed": "I reviewed these labels and want to share this record.",
+      "sharePreview": "Share preview",
+      "copyReviewed": "Copy reviewed share link",
+      "copied": "Share link copied.",
+      "cancel": "Cancel",
+      "invalidShare": "This shared record is invalid, too large or uses an unsupported version.",
+      "startFresh": "Start a new record",
+      "captureTitle": "Save or email your record",
+      "captureBody": "Sign in to save or share your record. Synozur will store submitted records and contact details and may use the email address you provide for marketing communications. You can unsubscribe from marketing emails. Use is subject to our Terms and Conditions and Privacy Policy.",
+      "emailLabel": "Email address (only needed for email)",
+      "companyLabel": "Company (optional)",
+      "consentLabel": "I agree to Synozur's Terms and Conditions, acknowledge its Privacy Policy, and agree to storage of this record and the contact details I provide, including use of my email for Synozur marketing communications. I can unsubscribe from marketing.",
+      "sendEmailLabel": "Email me this record",
+      "save": "Save record",
+      "saveAndEmail": "Save and email record",
+      "saving": "Submitting…",
+      "saved": "Your record was saved.",
+      "emailed": "Your record was saved and sent for email delivery.",
+      "emailFailed": "Your record was saved, but email delivery failed. You can still download or print it.",
+      "unavailable": "Unavailable — destination awaiting confirmation.",
+      "readinessTitle": "Judgment Boundary launch readiness",
+      "readinessBody": "Marketing must confirm the unavailable destinations before launch.",
+      "ready": "All destinations configured.",
+      "loading": "Loading Decision Record…",
+      "validationError": "Choose 3–6 different processes, with labels of 1–60 characters, and answer every question before continuing.",
+      "labelError": "Use a unique process label of 1–60 characters.",
+      "captureError": "Consent is required to save. Supply a valid email address if requesting email.",
+      "requestError": "We could not save your record. Please try again. Download and print are still available.",
+      "rateError": "Too many requests. Please try again later; download and print remain available.",
+      "duplicateError": "This record has already been submitted. Download or print it instead.",
+      "actionError": "This action could not be completed. Please try again.",
+      "emailSubject": "Your AI Decision Record",
+      "emailIntro": "Here is the AI Decision Record you requested.",
+      "emailOutro": "You requested this record from Orion. Use is subject to Synozur's Terms and Conditions (https://www.synozur.com/terms) and Privacy Policy (https://www.synozur.com/privacy). Synozur may use your submitted email address for marketing communications. You can unsubscribe from marketing emails.",
+      "emailUnavailable": "Email is temporarily unavailable. You can still save, download or print your record.",
+      "previewLabel": "Reviewed process label",
+      "choose": "Choose an answer",
+      "selected": "Selected",
+      "resourcesTitle": "Continue with Synozur",
+      "brand": "Synozur · Orion"
+    },
+    "processes": [
+      {
+        "id": "finance-close",
+        "group": "Finance",
+        "label": "month-end close support"
+      },
+      {
+        "id": "finance-ap",
+        "group": "Finance",
+        "label": "AP invoice processing"
+      },
+      {
+        "id": "finance-fpa",
+        "group": "Finance",
+        "label": "FP&A variance commentary"
+      },
+      {
+        "id": "sales-research",
+        "group": "Sales",
+        "label": "account research and meeting prep"
+      },
+      {
+        "id": "sales-proposal",
+        "group": "Sales",
+        "label": "proposal and RFP drafting"
+      },
+      {
+        "id": "sales-pipeline",
+        "group": "Sales",
+        "label": "pipeline hygiene"
+      },
+      {
+        "id": "service-triage",
+        "group": "Service",
+        "label": "case triage and summaries"
+      },
+      {
+        "id": "service-knowledge",
+        "group": "Service",
+        "label": "knowledge article creation"
+      },
+      {
+        "id": "hr-policy",
+        "group": "HR",
+        "label": "policy Q&A"
+      },
+      {
+        "id": "hr-job",
+        "group": "HR",
+        "label": "job description drafting"
+      },
+      {
+        "id": "operations-supplier",
+        "group": "Operations",
+        "label": "supplier review preparation"
+      },
+      {
+        "id": "operations-demand",
+        "group": "Operations",
+        "label": "demand-plan investigation"
+      },
+      {
+        "id": "legal-contract",
+        "group": "Legal",
+        "label": "contract first-pass review"
+      },
+      {
+        "id": "product-offering",
+        "group": "Product",
+        "label": "new AI-enabled client offering"
+      }
+    ],
+    "boundaries": [
+      {
+        "id": "ai-led",
+        "label": "AI-Led",
+        "definition": "AI completes repeatable, low-risk work end to end.",
+        "guidance": "Needs a reliable budget and a clear path when its limit is reached. Set a limit, decide who approves more capacity, route routine steps to lower-cost models by policy, and attribute cost to the outcome, not to each agent."
+      },
+      {
+        "id": "ai-assisted",
+        "label": "AI-Assisted",
+        "definition": "AI drafts; a human reviews and edits.",
+        "guidance": "Use per-user limits and a defined human review step. Let automatic model routing handle everyday drafting. Track assisted hours and quality."
+      },
+      {
+        "id": "human-led",
+        "label": "Human-Led",
+        "definition": "a human does the work; AI supports.",
+        "guidance": "May need little usage-based capacity. Subscription seats are usually enough; handle exceptions through credit requests."
+      },
+      {
+        "id": "human-only",
+        "label": "Human-Only",
+        "definition": "no AI is used.",
+        "guidance": "Keep out of usage-billed scope. Record why (risk, regulation or judgment) and revisit when that changes."
+      }
+    ],
+    "investments": [
+      {
+        "id": "efficiency",
+        "label": "Efficiency (existing work, faster or cheaper)",
+        "guidance": "Judge against a labor baseline: cost per task, cycle time, capacity freed. Retire it if it does not pay. Owned by the function leader."
+      },
+      {
+        "id": "growth",
+        "label": "Growth (new service, revenue or capability)",
+        "guidance": "Fund as a staged bet with an agreed appetite for loss and evidence thresholds at each gate. Do not cap it with efficiency savings. Owned by product, strategy or the CEO."
+      },
+      {
+        "id": "embedded",
+        "label": "Embedded in a product we sell",
+        "guidance": "Treat consumption as cost of goods sold. Pricing, packaging and margin decisions sit with the offering's P&L owner."
+      }
+    ],
+    "baselines": [
+      {
+        "id": "yes",
+        "label": "Yes"
+      },
+      {
+        "id": "no",
+        "label": "No"
+      },
+      {
+        "id": "not-sure",
+        "label": "Not sure"
+      }
+    ],
+    "owners": [
+      {
+        "id": "ceo",
+        "label": "CEO"
+      },
+      {
+        "id": "finance",
+        "label": "CFO or Finance"
+      },
+      {
+        "id": "function",
+        "label": "Function leader"
+      },
+      {
+        "id": "process",
+        "label": "Process owner"
+      },
+      {
+        "id": "it",
+        "label": "CIO or IT"
+      },
+      {
+        "id": "product",
+        "label": "Product leader"
+      },
+      {
+        "id": "undecided",
+        "label": "Not decided"
+      }
+    ],
+    "controlOwners": [
+      {
+        "id": "business",
+        "label": "Business leaders"
+      },
+      {
+        "id": "finance",
+        "label": "Finance"
+      },
+      {
+        "id": "process",
+        "label": "Process or business owner"
+      },
+      {
+        "id": "cio",
+        "label": "CIO or CISO"
+      },
+      {
+        "id": "it",
+        "label": "IT admins alone"
+      },
+      {
+        "id": "nobody",
+        "label": "Nobody yet (default applies)"
+      },
+      {
+        "id": "not-sure",
+        "label": "Not sure"
+      }
+    ],
+    "controls": [
+      {
+        "id": "access",
+        "question": "Who should have access to usage-billed AI?",
+        "recommendedOwner": "Business leaders",
+        "itConfigures": "spending policy scope (groups)",
+        "defaultIfUndecided": ""
+      },
+      {
+        "id": "budget",
+        "question": "What is each team's monthly AI budget, and who pays?",
+        "recommendedOwner": "Business leaders and Finance",
+        "itConfigures": "policy limit; billing method per policy (chargeback)",
+        "defaultIfUndecided": ""
+      },
+      {
+        "id": "limit",
+        "question": "When a team hits its limit, should usage stop or can it request more, and who approves?",
+        "recommendedOwner": "Business owner",
+        "itConfigures": "limited budget; credit request routing",
+        "defaultIfUndecided": ""
+      },
+      {
+        "id": "services",
+        "question": "Should new AI services become available automatically?",
+        "recommendedOwner": "Business leaders, advised by the CISO",
+        "itConfigures": "\"Auto-apply new services\" (on by default)",
+        "defaultIfUndecided": "on by default"
+      },
+      {
+        "id": "models",
+        "question": "Which AI models and providers are acceptable?",
+        "recommendedOwner": "The business, advised by the CISO and Legal",
+        "itConfigures": "model profiles and model availability controls",
+        "defaultIfUndecided": ""
+      },
+      {
+        "id": "agents",
+        "question": "How much spending authority should an autonomous agent have?",
+        "recommendedOwner": "Process owner",
+        "itConfigures": "agent-level monthly limits",
+        "defaultIfUndecided": ""
+      }
+    ],
+    "rules": {
+      "businessOwners": [
+        "business",
+        "finance",
+        "process"
+      ],
+      "inheritedOwners": [
+        "it",
+        "nobody",
+        "not-sure"
+      ],
+      "inheritedThreshold": 3,
+      "flags": [
+        {
+          "id": "baseline",
+          "when": {
+            "boundary": [
+              "ai-led",
+              "ai-assisted"
+            ],
+            "baseline": [
+              "no",
+              "not-sure"
+            ]
+          },
+          "text": "Capture a baseline before you change this process."
+        },
+        {
+          "id": "growth-owner",
+          "when": {
+            "investment": [
+              "growth"
+            ],
+            "owner": [
+              "it"
+            ]
+          },
+          "text": "Growth bets should be owned by product, strategy or the CEO."
+        },
+        {
+          "id": "owner",
+          "when": {
+            "owner": [
+              "undecided"
+            ]
+          },
+          "text": "Name an accountable owner."
+        },
+        {
+          "id": "stage-gate",
+          "when": {
+            "boundary": [
+              "ai-led"
+            ],
+            "investment": [
+              "growth"
+            ]
+          },
+          "text": "Set a stage gate before scaling."
+        }
+      ],
+      "nextMoves": [
+        {
+          "id": "controls",
+          "condition": "inherited",
+          "text": "Complete the control decisions with the business before anything is enabled."
+        },
+        {
+          "id": "defaults",
+          "condition": "control-inherited",
+          "control": "services",
+          "text": "Review the defaults on purpose."
+        },
+        {
+          "id": "baselines",
+          "condition": "flag",
+          "flag": "baseline",
+          "text": "Capture baselines now."
+        },
+        {
+          "id": "finance",
+          "condition": "control-inherited",
+          "control": "budget",
+          "text": "Give finance and business leaders visibility, and add AI spend to the monthly operating rhythm."
+        }
+      ],
+      "fallback": "Extend the Judgment Boundary to every in-scope process."
+    },
+    "ctas": [
+      {
+        "id": "assessment",
+        "label": "Take the FinOps for AI Maturity Assessment",
+        "url": "https://orion.synozur.com/finops-for-ai"
+      },
+      {
+        "id": "worksheet",
+        "label": "Get the 17-question AI Control Decisions Worksheet.",
+        "url": "https://www.synozur.com/white-papers/ai-control-decisions-worksheet"
+      },
+      {
+        "id": "whitepaper",
+        "label": "Read the white paper",
+        "url": "https://www.synozur.com/white-papers/where-the-operating-model-meets-the-budget"
+      },
+      {
+        "id": "consultation",
+        "label": "Talk to Synozur",
+        "url": "https://www.synozur.com/contact"
+      }
+    ]
   }
 }

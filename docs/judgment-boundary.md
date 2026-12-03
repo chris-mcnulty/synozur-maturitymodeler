@@ -7,9 +7,12 @@
 - Public route: `/finops/judgment-boundary`.
 - Availability, audience, ordering and display overrides use **Admin → Interactives**.
   The default is published/everyone. Availability also gates direct capture APIs.
-- **Not ready for marketing launch:** the worksheet destination has not been
-  supplied or verified. That CTA is non-clickable and the administration panel
-  lists the missing destination.
+- Content release **2026-12-03.1** configures all four resource destinations.
+  The user-supplied worksheet landing page,
+  `https://www.synozur.com/white-papers/ai-control-decisions-worksheet`,
+  returned HTTP 200 when checked for this release. New Decision Records show
+  **Get the 17-question AI Control Decisions Worksheet.** as a clickable resource.
+  Admin → Interactives now reports **All destinations configured.**
 - The existing `https://www.synozur.com/contact` destination was reused for
   **Talk to Synozur** after checking the existing landing-page link and its HTTP
   response.
@@ -20,19 +23,31 @@
   `https://www.synozur.com/white-papers/where-the-operating-model-meets-the-budget`.
   It returned HTTP 200 and is configured for new records. Older shared records
   retain their original release.
-- Marketing must supply the worksheet HTTP(S) URL and approve content before
-  launch. Do not substitute unrelated assessments or guessed destinations.
 - `statusVerifiedAsOf` is the supplied content date **2026-11-17**, not an
   independent verification of Microsoft's current products or settings.
 - Nothing in this task publishes the app.
 
 ## Moving from development to production
 
+**Worksheet rollout:** resource destinations are bundled, versioned application
+content, not editable Admin or production database settings. After approval and
+merge, the application must be published (or republished if already live) for
+production to serve this worksheet release. This link-only change needs no
+database edit or migration. Production deployment requires the user's separate
+confirmation and is not performed by this task.
+
+Only new records use the released worksheet destination. Existing shared records
+retain their pinned content versions and original resource destinations, including
+the unavailable worksheet in earlier releases. Publishing does not rewrite them;
+start a new record to use the released resources. Permitted campaign forwarding
+(`utm_source`, `utm_medium`, `utm_campaign`) and safe new-tab links are unchanged.
+
 This is application functionality, not an assessment model or database-authored
 course. There is no `.model` export/import step. Merge and release the application
 code, including its content JSON and retained versions. Apply the additive SQL
 migration to the existing production database through the approved release
-process before enabling capture. Do not copy development session/contact data.
+process before enabling capture **on an initial installation only**. That setup
+is separate from this worksheet-only release. Do not copy development session/contact data.
 
 Interactive publication/audience/order overrides are independent database
 settings: check them in production under Admin → Interactives. When there is no
@@ -130,6 +145,22 @@ or clipping. Print keeps the same record and omits navigation, CTAs and capture.
 Generated QA PDFs/screenshots belong under gitignored `generated-artifacts/`.
 
 ### Final verification results
+
+#### Worksheet content release 2026-12-03.1
+
+- The supplied worksheet landing page returned HTTP 200.
+- All 64 focused content/resource tests passed, including rendered new-record
+  links, safe new-tab attributes, allowed UTMs, historical shared destinations
+  and Admin readiness. The signed-in Admin page was not visually inspected;
+  its readiness output was verified by rendering the component in a unit test.
+- `npm run check`, all 739 tests across 67 files (`npm test`), and
+  `npm run build` passed. The build retained its PostCSS and bundle-size warnings.
+- A preview screenshot of a synthetic record using the new release showed
+  the worksheet resource alongside the other three links. No record was saved.
+- All four pre-existing archived releases were compared with the prior Git
+  contents and were unchanged. No production data was edited or app deployed.
+
+#### Original module verification
 
 - TypeScript, the existing unit/integration suite and the production build passed.
 - One focused anonymous browser journey covered completion, retained answers,
